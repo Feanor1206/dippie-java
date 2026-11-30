@@ -102,6 +102,6 @@ test('3. CineBot Shell: Reduced motion JS policy, focus trap, opener restoration
   );
 
   const navbar = fs.readFileSync(path.resolve(root, 'components/layout/Navbar.tsx'), 'utf8');
-  assert.match(navbar, /onClick=\{openChat\}\s+className="min-h-\[44px\] min-w-\[44px\][^"]*"\s*>\s*Hỏi CineBot/);
+  assert.match(navbar, /aria-label="Hỏi CineBot"[\s\S]*?onClick=\{openChat\}[\s\S]*?className="nav-cinebot btn-secondary/);
   assert.match(navbar, /openChat\(\);\s*\}\}\s+className="btn-primary min-h-\[44px\] w-full[^"]*"\s*>\s*Hỏi CineBot/);
 });

@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 import React, { useState, useRef, useEffect } from 'react';
+import { BrandWordmark } from '@/components/ui/Brand';
 import { useAuth } from '@/lib/context/AuthContext';
 import { PasswordResetRequestForm } from '@/features/auth/components/PasswordResetRequestForm';
 import {
@@ -128,7 +129,7 @@ export function AuthModal() {
         }
       }
     } catch {
-      setError('Không kết nối được với Dippie. Bạn kiểm tra lại mạng rồi thử lại nhé.');
+      setError('Không kết nối được với Dieppie. Bạn kiểm tra lại mạng rồi thử lại nhé.');
     } finally {
       setIsSubmitting(false);
     }
@@ -141,9 +142,9 @@ export function AuthModal() {
       tabIndex={-1}
       aria-modal="true"
       aria-labelledby="auth-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/70 p-4 backdrop-blur-sm animate-fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/70 p-4 animate-fade-in"
     >
-      <div className="motion-dialog-enter relative max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-2xl border-2 border-ink bg-paper-white p-6 shadow-brand-lg sm:p-8">
+      <div className="auth-panel comic-panel motion-dialog-enter relative max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto p-5 sm:p-8">
         <button
           type="button"
           onClick={closeAuthModal}
@@ -156,12 +157,12 @@ export function AuthModal() {
 
         <div className="mb-5 pr-12">
           <div className="flex items-center gap-1.5 font-bold tracking-tight text-xl text-ink">
-            <span className="comic-wordmark text-2xl text-ink">Dippie</span>
+            <BrandWordmark variant="lockup" />
           </div>
-          <h2 id="auth-modal-title" className="mt-2 text-xl font-bold tracking-tight text-ink">
-            {isForgot ? 'Quên mật khẩu' : isLogin ? 'Đăng nhập' : 'Tạo tài khoản Dippie'}
+          <h2 id="auth-modal-title" className="section-title mt-3">
+            {isForgot ? 'Quên mật khẩu' : isLogin ? 'Đăng nhập' : 'Tạo tài khoản Dieppie'}
           </h2>
-          <p className="mt-1 text-xs text-muted">
+          <p className="mt-2 text-sm text-muted">
             {isForgot
               ? 'Nhận liên kết đặt lại mật khẩu qua email.'
               : isLogin
@@ -181,7 +182,7 @@ export function AuthModal() {
                 openAuthModal('login');
               }}
               className={`min-h-[44px] rounded-lg py-2 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-60 ${
-                isLogin ? 'border border-ink bg-mint font-bold text-ink shadow-[2px_2px_0_#203328]' : 'text-muted hover:text-ink'
+                isLogin ? 'border border-ink bg-mint font-bold text-ink shadow-brand-sm' : 'text-muted hover:text-ink'
               }`}
             >
               Đăng nhập
@@ -195,7 +196,7 @@ export function AuthModal() {
                 openAuthModal('register');
               }}
               className={`min-h-[44px] rounded-lg py-2 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-60 ${
-                isRegister ? 'border border-ink bg-mint font-bold text-ink shadow-[2px_2px_0_#203328]' : 'text-muted hover:text-ink'
+                isRegister ? 'border border-ink bg-mint font-bold text-ink shadow-brand-sm' : 'text-muted hover:text-ink'
               }`}
             >
               Đăng ký
@@ -378,7 +379,7 @@ export function AuthModal() {
                       className="mt-0.5 h-5 w-5 shrink-0 accent-[#203328]"
                     />
                     <span className="leading-relaxed">
-                      Tôi từ đủ 18 tuổi (hoặc là phụ huynh/người giám hộ), đã đọc và đồng ý với Điều khoản sử dụng và Chính sách quyền riêng tư của Dippie.
+                      Tôi từ đủ 18 tuổi (hoặc là phụ huynh/người giám hộ), đã đọc và đồng ý với Điều khoản sử dụng và Chính sách quyền riêng tư của Dieppie.
                     </span>
                   </label>
                   <div className="mt-1 flex flex-wrap gap-x-4 pl-8">

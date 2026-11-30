@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="271 1978 128 128" fill="none"><g clip-path="url(#clip24_3_2)">
+<g clip-path="url(#clip25_3_2)">
+<path d="M296.25 2025.25C288.75 2011.92 292.083 2003.17 306.25 1999C307.083 1989 313.75 1986.92 326.25 1992.75C335.417 1983.58 344.167 1984 352.5 1994C366.667 1989.83 374.167 1993.58 375 2005.25C384.167 2008.58 384.583 2016.08 376.25 2027.75L296.25 2025.25Z" fill="#FFFBF1" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke="#20382B" />
+<path d="M293.75 2025.25H376.25L365 2091.5C345 2098.17 325 2098.17 305 2091.5L293.75 2025.25Z" fill="#EED08B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke="#20382B" />
+<path d="M313.75 2026.5L320 2094M335 2026.5V2096.5M356.25 2026.5L350 2094" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" stroke="#20382B" />
+<path d="M296.25 2041.5H373.75" stroke-width="2.875" stroke-linecap="round" stroke-linejoin="round" stroke="#20382B" />
+</g>
+</g>
+<defs><clipPath id="clip24_3_2">
+<rect width="128" height="128" fill="white" transform="translate(271 1978)" />
+</clipPath>
+<clipPath id="clip25_3_2">
+<rect width="128" height="128" fill="white" transform="translate(271 1978)" />
+</clipPath>
+</defs></svg>

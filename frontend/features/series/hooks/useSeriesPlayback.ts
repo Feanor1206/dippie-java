@@ -531,7 +531,7 @@ export function useSeriesPlayback(
     if (typeof document === 'undefined' || !seriesData?.series?.title) return;
     const seriesTitle = cleanMediaTitle(seriesData.series.title);
     const episodeTitle = selectedEpisode?.title ? cleanMediaTitle(selectedEpisode.title) : '';
-    document.title = episodeTitle ? `${episodeTitle} · ${seriesTitle} · Dippie` : `${seriesTitle} · Dippie`;
+    document.title = episodeTitle ? `${episodeTitle} · ${seriesTitle} · Dieppie` : `${seriesTitle} · Dieppie`;
   }, [seriesData?.series?.title, selectedEpisode?.title]);
 
   useEffect(() => {

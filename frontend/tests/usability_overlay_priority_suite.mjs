@@ -596,7 +596,7 @@ test('Guest hitting a protected episode gets a friendly login prompt and button'
     })
   );
 
-  assert.match(collectText(tree), /Bạn đăng nhập tài khoản Dippie để xem bản video này/);
+  assert.match(collectText(tree), /Bạn đăng nhập tài khoản Dieppie để xem bản video này/);
   const loginBtn = collectNodes(tree, (n) => n.props?.['data-testid'] === 'player-login-button')[0];
   assert.ok(loginBtn);
   loginBtn.props.onClick();
@@ -650,7 +650,7 @@ test('PIN 429 lockout shows remaining wait time from Retry-After and network fai
 
   await assert.rejects(
     profileOffline.fetchProfilesState('parent-jwt'),
-    (err) => err.status === 0 && /Không kết nối được với Dippie/.test(err.message)
+    (err) => err.status === 0 && /Không kết nối được với Dieppie/.test(err.message)
   );
 });
 

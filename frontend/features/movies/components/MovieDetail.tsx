@@ -932,31 +932,30 @@ export function MovieDetail({ movie, similarMovies }: { movie: Movie; similarMov
         </div>
       )}
 
-      <section className="relative overflow-hidden border-b border-surface-border bg-background">
-        <div className="absolute inset-0 z-0 h-full w-full">
+      <section className="movie-detail-hero">
+        <div className="movie-detail-backdrop">
           {backdropUrl && !backdropError ? (
             <img
               src={backdropUrl}
-              alt={displayTitle}
+              alt=""
               referrerPolicy="no-referrer"
               fetchPriority="high"
               onError={() => setBackdropError(true)}
-              className="absolute inset-0 h-full w-full object-cover opacity-80"
+              className="absolute inset-0 h-full w-full object-cover"
             />
           ) : (
             <div className="h-full w-full bg-surface-elevated" />
           )}
-          <div className="absolute inset-0 bg-gradient-to-t from-background via-background/80 to-transparent" />
         </div>
 
-        <div className="page-shell relative z-10 pb-12 pt-6 sm:pt-10">
-          <Link to="/" className="inline-flex min-h-[44px] items-center gap-1 text-xs font-medium text-ink/80 hover:text-ink mb-6">
-            &larr; Trang chủ
+        <div className="page-shell relative z-10 pb-8 pt-4 sm:pb-12 sm:pt-6">
+          <Link to="/search" className="shelf-link mb-4">
+            &larr; Kho phim
           </Link>
 
-          <div className="flex flex-col gap-6 md:flex-row md:items-end">
+          <div className="flex flex-col gap-6 md:flex-row md:items-start">
             <div className="relative shrink-0">
-              <div className="relative aspect-[2/3] w-44 overflow-hidden rounded-lg border border-surface-border bg-surface sm:w-56">
+              <div className="relative aspect-[2/3] w-28 overflow-hidden rounded-lg border border-ink bg-surface shadow-brand-sm sm:w-48">
                 {posterUrl && !posterError ? (
                   <img
                     src={posterUrl}
@@ -983,7 +982,7 @@ export function MovieDetail({ movie, similarMovies }: { movie: Movie; similarMov
               </div>
             </div>
 
-            <div className="flex-1">
+            <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="motion-chip-pop rounded bg-brand px-2 py-0.5 font-bold text-zinc-950 text-[0.625rem]">Phim hoạt hình</span>
                 {externalOnly && !kidMode && (
@@ -996,7 +995,7 @@ export function MovieDetail({ movie, similarMovies }: { movie: Movie; similarMov
                 )}
               </div>
 
-              <h1 className="mt-3 text-3xl font-extrabold text-ink sm:text-5xl">{displayTitle}</h1>
+              <h1 className="page-title mt-3">{displayTitle}</h1>
 
               <div className="mt-3 flex flex-wrap items-center gap-3 text-xs sm:text-sm text-muted">
                 <span data-testid="movie-detail-rating" className="flex items-center gap-1 text-ink font-bold">

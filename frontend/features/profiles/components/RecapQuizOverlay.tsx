@@ -218,7 +218,7 @@ export function RecapQuizOverlay({
           <ArtworkImage
             src={artworkUrl}
             alt={quiz?.episodeTitle || seriesTitle || 'Tập vừa xem'}
-            title={seriesTitle || quiz?.episodeTitle || 'Dippie'}
+            title={seriesTitle || quiz?.episodeTitle || 'Dieppie'}
             seed={episodeId}
             aspectClassName="h-16 w-20"
             className="h-16 w-20 shrink-0 rounded-xl border-2 border-ink"

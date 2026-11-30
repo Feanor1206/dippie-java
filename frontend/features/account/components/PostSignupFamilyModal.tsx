@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import * as ReactRouter from 'react-router';
 import { SiteDialog } from '@/components/ui/SiteDialog';
+import { MascotIllustration } from '@/components/ui/Brand';
 import { useAuth } from '@/lib/context/AuthContext';
 
 export function PostSignupFamilyModal() {
@@ -32,8 +33,9 @@ export function PostSignupFamilyModal() {
   };
 
   return (
-    <SiteDialog title="Chào mừng gia đình đến với Dippie!" size="md" onClose={handleClose}>
+    <SiteDialog title="Chào mừng gia đình đến với Dieppie!" size="md" onClose={handleClose}>
       <div data-testid="post-signup-family-modal" className="space-y-4">
+        <MascotIllustration slot="welcome" className="state-illustration mx-auto" />
         <p className="text-base leading-relaxed text-ink">
           Tài khoản đã tạo xong! Bạn có muốn thiết lập góc xem phim riêng cho bé ngay bây giờ không?
         </p>

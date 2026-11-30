@@ -78,7 +78,7 @@ export function PlaybackReportButton({
               <div role="status" data-testid="playback-report-success" className="rounded-xl border border-ink/30 bg-mint/60 p-4 text-sm text-ink">
                 <p className="font-bold">Đã nhận báo lỗi của bạn</p>
                 <p className="mt-1 text-xs leading-relaxed text-ink/90">
-                  Cảm ơn ba mẹ đã báo. Dippie sẽ kiểm tra lại nguồn phát của tập này.
+                  Cảm ơn ba mẹ đã báo. Dieppie sẽ kiểm tra lại nguồn phát của tập này.
                 </p>
               </div>
               <div className="flex justify-end">
@@ -89,8 +89,8 @@ export function PlaybackReportButton({
             <form className="space-y-4" onSubmit={submit}>
               <p className="text-xs leading-relaxed text-muted">
                 {episodeTitle
-                  ? <>Cho Dippie biết lỗi ở <strong className="text-ink">{episodeTitle}</strong> để Dippie kiểm tra lại.</>
-                  : 'Cho Dippie biết lỗi video bạn gặp để Dippie kiểm tra lại.'}
+                  ? <>Cho Dieppie biết lỗi ở <strong className="text-ink">{episodeTitle}</strong> để Dieppie kiểm tra lại.</>
+                  : 'Cho Dieppie biết lỗi video bạn gặp để Dieppie kiểm tra lại.'}
               </p>
 
               <fieldset className="space-y-2">

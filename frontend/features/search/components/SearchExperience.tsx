@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router';
+import { Search } from 'lucide-react';
 import { SiteDialog } from '@/components/ui/SiteDialog';
+import { BrandLoading, MascotIllustration } from '@/components/ui/Brand';
 import { genreLabel, resolveGenreLabel } from '@/lib/labels';
 import * as motion from '@/lib/motion';
 import { useWatchlist } from '@/lib/context/WatchlistContext';
@@ -12,6 +14,7 @@ import {
 } from '@/lib/services/catalogService';
 import { listSeriesCards, type SeriesCard } from '@/lib/services/seriesCardService';
 import { FilmGrid } from '@/features/movies/components/FilmShelf';
+import { MovieCardSkeleton } from '@/features/series/components/ArtworkImage';
 import type { Movie } from '@/types/movie';
 
 type SortField = 'rating' | 'year' | 'title';
@@ -615,46 +618,46 @@ export function SearchExperience() {
 
   return (
     <main ref={pageRef} id="main-content" tabIndex={-1} className="page-shell min-h-[75vh] py-4 sm:py-8">
-      <header data-reveal-section="" className="catalog-cover">
-        <h1 className="comic-heading text-2xl font-bold sm:text-4xl">Kho phim</h1>
-        <div className="catalog-cover-art" aria-hidden="true" />
+      <header data-reveal-section="" className="catalog-hero catalog-hero--search">
+        <h1 className="page-title">{urlQuery ? 'Kết quả tìm kiếm' : genre ? activeGenreDisplay : 'Kho phim'}</h1>
+        <form
+          role="search"
+          className="catalog-search"
+          onSubmit={(event) => {
+            event.preventDefault();
+            updateUrl({ q: inputValue, page: 0 });
+          }}
+        >
+          <Search size={18} className="ml-1.5 shrink-0 text-brand-dark" aria-hidden="true" />
+          <input
+            id="search-query-input"
+            name="q"
+            data-testid="search-query-input"
+            aria-label="Tìm phim hoạt hình"
+            type="search"
+            enterKeyHint="search"
+            value={inputValue}
+            onChange={(event) => setInputValue(event.target.value)}
+            placeholder="Tên phim, tập phim hoặc nội dung…"
+            className="min-h-12 min-w-0 flex-1 bg-transparent px-2 text-base text-ink placeholder:text-muted"
+          />
+          {inputValue && (
+            <button
+              type="button"
+              onClick={() => {
+                setInputValue('');
+                updateUrl({ q: '', page: 0 });
+              }}
+              className="min-h-[44px] min-w-[44px] cursor-pointer rounded-md px-2 text-sm text-muted hover:bg-surface-elevated hover:text-ink"
+              aria-label="Xóa từ khóa"
+            >
+              Xóa
+            </button>
+          )}
+        </form>
       </header>
 
-      <form
-        className="catalog-search"
-        onSubmit={(event) => {
-          event.preventDefault();
-          updateUrl({ q: inputValue, page: 0 });
-        }}
-      >
-        <input
-          id="search-query-input"
-          name="q"
-          data-testid="search-query-input"
-          aria-label="Tìm phim hoạt hình"
-          type="text"
-          enterKeyHint="search"
-          value={inputValue}
-          onChange={(event) => setInputValue(event.target.value)}
-          placeholder="Tìm theo tên phim, tập hoặc nội dung…"
-          className="min-h-12 min-w-0 flex-1 bg-transparent px-2 text-base text-ink placeholder:text-muted"
-        />
-        {inputValue && (
-          <button
-            type="button"
-            onClick={() => {
-              setInputValue('');
-              updateUrl({ q: '', page: 0 });
-            }}
-            className="min-h-[44px] min-w-[44px] cursor-pointer rounded-md px-2 text-sm text-muted hover:bg-surface-elevated hover:text-ink"
-            aria-label="Xóa từ khóa"
-          >
-            Xóa
-          </button>
-        )}
-      </form>
-
-      <section aria-label="Bộ lọc tìm kiếm" className="mt-3 space-y-3">
+      <section aria-label="Bộ lọc tìm kiếm" className="catalog-filters catalog-filters--search">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div
             role="group"
@@ -706,7 +709,7 @@ export function SearchExperience() {
           </div>
         </div>
 
-        <div className="hidden md:block space-y-3">
+        <div className="catalog-filter-details hidden space-y-3 md:block">
           {availableGenres.length > 0 && (
             <div
               role="group"
@@ -845,7 +848,7 @@ export function SearchExperience() {
 
       <section aria-label="Kết quả tìm phim">
         {error && isCurrentSnapshot ? (
-          <div role="alert" className="flex flex-col items-center rounded-xl border border-red-500/30 bg-red-950/10 px-6 py-12 text-center">
+          <div role="alert" className="state-panel state-panel--error">
             <h2 className="mt-3 font-bold text-ink">Chưa tải được kho phim</h2>
             <p className="mt-1 max-w-md text-sm text-muted">{error}</p>
             <button
@@ -857,25 +860,18 @@ export function SearchExperience() {
             </button>
           </div>
         ) : !isCurrentSnapshot ? (
-          <div data-testid="catalog-skeleton" role="status" aria-label="Đang tải kho phim" className="film-grid">
-            <span className="sr-only">Đang tải kho phim…</span>
-            {Array.from({ length: 6 }).map((_, index) => (
-              <div key={index} className="series-skeleton-card overflow-hidden animate-pulse">
-                <div className="aspect-video w-full bg-surface-elevated" />
-                <div className="space-y-2.5 p-4">
-                  <div className="h-5 w-3/4 rounded bg-surface-elevated" />
-                  <div className="h-3.5 w-1/2 rounded bg-surface-elevated" />
-                  <div className="flex gap-1.5 pt-1">
-                    <div className="h-5 w-14 rounded bg-surface-elevated" />
-                    <div className="h-5 w-16 rounded bg-surface-elevated" />
-                  </div>
-                </div>
-              </div>
-            ))}
+          <div data-testid="catalog-skeleton" className="loading-shelf">
+            <BrandLoading>Đang tải kho phim…</BrandLoading>
+            <div className="film-grid">
+              {Array.from({ length: 6 }, (_, index) => <MovieCardSkeleton key={index} />)}
+            </div>
           </div>
         ) : displayedResults.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-surface-border bg-surface px-6 py-14 text-center">
-            <h2 className="mt-2 font-bold text-ink text-base">Không tìm thấy phim phù hợp</h2>
+          <div className="state-panel">
+            <MascotIllustration slot="search" className="state-illustration" loading="lazy" fallback={
+              <Search size={28} className="state-icon" aria-hidden="true" />
+            } />
+            <h2 className="mt-3 text-xl font-bold text-ink">Không tìm thấy phim phù hợp</h2>
             <p className="mt-1 text-sm text-muted max-w-md mx-auto">
               {urlQuery
                 ? `Không có phim nào khớp với "${urlQuery}".`
@@ -909,8 +905,8 @@ export function SearchExperience() {
         ) : (
           <>
             {shouldSeparateGroups ? (
-              <div data-testid="catalog-results" className="space-y-8">
-                <div data-testid="search-series-section" className="space-y-3">
+              <div data-testid="catalog-results" className="search-result-groups">
+                <div data-testid="search-series-section" className="search-series-results space-y-3">
                   <div className="flex items-center justify-between border-b border-surface-border pb-2">
                     <h2 className="font-display text-xl font-bold text-ink">Phim bộ ({seriesItems.length})</h2>
                   </div>

@@ -1,6 +1,8 @@
-# Dippie
+# Dieppie
 
-Dippie là trang web xem phim hoạt hình gom backend Java (Spring Boot) và giao diện React vào chung một ứng dụng chạy ở cổng `3000`. Backend xử lý toàn bộ API nghiệp vụ, chạy trợ lý CineBot cục bộ và phục vụ trực tiếp bản build của React.
+Dieppie là trang web xem phim hoạt hình dùng Java (Spring Boot) và React, chạy ở cổng `3000`. Spring Boot phục vụ API, trợ lý CineBot và bản build của React.
+
+![Trang chủ Dieppie](docs/dieppie-home.webp)
 
 > Nếu muốn chạy thử nhanh mà không cần tự cài Java hay Node.js, bạn xem [HUONG_DAN_CHAY.md](HUONG_DAN_CHAY.md). Trên Windows chỉ cần giải nén rồi nhấp đúp `CHAY_DIPPIE.bat`, còn trên macOS hoặc Linux chạy `bash run-all.sh`.
 

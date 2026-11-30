@@ -266,12 +266,12 @@ export function useHeroEntrance(scopeRef: React.RefObject<HTMLElement | null>): 
       if (words.length > 0) {
         gsap.fromTo(
           words,
-          { y: 14, opacity: 0.01 },
+          { y: 5, opacity: 0.85 },
           {
             y: 0,
             opacity: 1,
-            duration: 0.52,
-            stagger: 0.055,
+            duration: 0.18,
+            stagger: 0.025,
             ease: 'power2.out',
             clearProps: 'transform,opacity',
           }
@@ -280,13 +280,12 @@ export function useHeroEntrance(scopeRef: React.RefObject<HTMLElement | null>): 
       if (fades.length > 0) {
         gsap.fromTo(
           fades,
-          { y: 12, opacity: 0.01 },
+          { y: 4, opacity: 0.85 },
           {
             y: 0,
             opacity: 1,
-            duration: 0.52,
-            delay: 0.08,
-            stagger: 0.06,
+            duration: 0.18,
+            stagger: 0.025,
             ease: 'power2.out',
             clearProps: 'transform,opacity',
           }
@@ -313,11 +312,11 @@ export function useScrollReveal(
         if (disposed || isMotionReduced() || targets.length === 0) return;
         gsap.fromTo(
           targets,
-          { y: 14, opacity: 0.01 },
+          { y: 6, opacity: 0.9 },
           {
             y: 0,
             opacity: 1,
-            duration: 0.46,
+            duration: 0.18,
             stagger,
             ease: 'power2.out',
             clearProps: 'transform,opacity',
@@ -338,13 +337,13 @@ export function useScrollReveal(
             el.style.opacity = '';
           }
           if (!plugin || isNearOrAboveViewport(group)) {
-            animateOnce(targets, items.length > 1 ? 0.055 : 0);
+            animateOnce(targets, items.length > 1 ? 0.012 : 0);
           } else {
             plugin.create({
               trigger: group,
               start: 'top 95%',
               once: true,
-              onEnter: () => animateOnce(targets, items.length > 1 ? 0.055 : 0),
+              onEnter: () => animateOnce(targets, items.length > 1 ? 0.012 : 0),
             });
           }
         }

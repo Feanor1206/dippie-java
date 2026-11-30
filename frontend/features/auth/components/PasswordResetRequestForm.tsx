@@ -113,7 +113,7 @@ export function PasswordResetRequestForm({
   return (
     <form onSubmit={handleSubmit} className="space-y-4" noValidate>
       <p className="text-xs leading-relaxed text-muted">
-        Nhập email bạn dùng để đăng ký Dippie. Nếu có tài khoản khớp với email này, Dippie sẽ gửi liên kết đặt lại mật khẩu.
+        Nhập email bạn dùng để đăng ký Dieppie. Nếu có tài khoản khớp với email này, Dieppie sẽ gửi liên kết đặt lại mật khẩu.
       </p>
 
       {error && (

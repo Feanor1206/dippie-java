@@ -1,6 +1,6 @@
 export const PERMISSION_MESSAGE = 'Tài khoản của bạn không có quyền thực hiện việc này.';
 export const SESSION_EXPIRED_MESSAGE = 'Phiên đăng nhập đã hết hạn. Bạn đăng nhập lại nhé.';
-export const NETWORK_ERROR_MESSAGE = 'Không kết nối được với Dippie. Bạn kiểm tra lại mạng rồi thử lại nhé.';
+export const NETWORK_ERROR_MESSAGE = 'Không kết nối được với Dieppie. Bạn kiểm tra lại mạng rồi thử lại nhé.';
 
 type SessionListener = (status: 401 | 403, token: string) => void;
 let sessionListener: SessionListener | undefined;

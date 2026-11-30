@@ -139,7 +139,7 @@ export default function AdminImportPage() {
             <Database size={14} />
             <span>Quản trị kho phim</span>
           </div>
-          <h1 className="mt-1 text-2xl font-extrabold text-ink sm:text-3xl">
+          <h1 className="page-title mt-1">
             Nhập dữ liệu kho phim
           </h1>
           <p className="mt-1 text-sm text-muted">

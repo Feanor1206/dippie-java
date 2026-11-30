@@ -1,5 +1,6 @@
 import { PlaybackReportButton } from '@/features/series/components/PlaybackReportButton';
 import { YouTubeLink } from '@/components/ui/YouTubeLink';
+import { BrandLoading } from '@/components/ui/Brand';
 import { useOptionalAuth } from '@/lib/context/AuthContext';
 import { useOptionalScreenTime } from '@/lib/context/ScreenTimeContext';
 import { ScreenTimeChip } from '@/features/profiles/components/ScreenTimeChip';
@@ -397,7 +398,7 @@ export function EpisodePlayerPanel({
         tabIndex={-1}
         data-testid="series-player-frame"
         data-active-overlay={activeOverlay || 'none'}
-        className={`relative scroll-mt-20 overflow-hidden rounded-xl border border-surface-border shadow-2xl flex items-center justify-center ${
+        className={`relative flex w-full min-w-0 scroll-mt-20 items-center justify-center overflow-hidden rounded-xl border border-ink shadow-brand-sm ${
           !isLoadingEpisode && !isResolvingStream && !episodeError && playbackSource.kind === 'unavailable'
             ? 'bg-surface'
             : 'bg-black'
@@ -445,9 +446,7 @@ export function EpisodePlayerPanel({
             }
           >
             {isLoadingEpisode || isResolvingStream ? (
-              <p role="status" className="p-6 text-center text-xs text-zinc-200">
-                Đang tải tập…
-              </p>
+              <div className="px-4 text-paper-white"><BrandLoading>Đang tải tập…</BrandLoading></div>
             ) : episodeError ? (
               <div role="alert" aria-live="assertive" className="p-6 text-center text-xs text-zinc-200">
                 <p>{episodeError}</p>
@@ -540,7 +539,7 @@ export function EpisodePlayerPanel({
                 <h3 className="mt-1 text-base font-bold text-ink sm:text-lg">Chưa phát được tập này</h3>
                 <p className="mt-2 max-w-md text-xs leading-relaxed text-muted">
                   {requiresGuestLogin
-                    ? 'Bạn đăng nhập tài khoản Dippie để xem bản video này nhé.'
+                    ? 'Bạn đăng nhập tài khoản Dieppie để xem bản video này nhé.'
                     : isKidMode &&
                       playbackSource.kind === 'unavailable' &&
                       (playbackSource.reason === 'youtube_embed_disabled' ||

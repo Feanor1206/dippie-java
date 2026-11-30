@@ -210,8 +210,8 @@ export default function AdminUsersPage() {
     ? pendingAction.type === 'role'
       ? `Bạn có chắc muốn đổi vai trò của tài khoản "${pendingAction.target.username}" thành ${getRoleLabel(pendingAction.nextRole)}?`
       : pendingAction.nextEnabled
-        ? `Tài khoản "${pendingAction.target.username}" sẽ hoạt động lại và có thể đăng nhập vào Dippie.`
-        : `Tài khoản "${pendingAction.target.username}" sẽ bị khóa và không thể đăng nhập vào Dippie.`
+        ? `Tài khoản "${pendingAction.target.username}" sẽ hoạt động lại và có thể đăng nhập vào Dieppie.`
+        : `Tài khoản "${pendingAction.target.username}" sẽ bị khóa và không thể đăng nhập vào Dieppie.`
     : '';
 
   const dialogConfirmLabel = pendingAction
@@ -239,7 +239,7 @@ export default function AdminUsersPage() {
             <Users size={14} aria-hidden="true" />
             <span>Quản trị người dùng</span>
           </div>
-          <h1 className="mt-1 text-2xl font-extrabold text-ink sm:text-3xl">
+          <h1 className="page-title mt-1">
             Quản lý tài khoản
           </h1>
           <p className="mt-1 text-sm text-muted">

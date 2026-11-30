@@ -4,7 +4,7 @@ import { SiteDialog } from '@/components/ui/SiteDialog';
 import { useOptionalAuth } from '@/lib/context/AuthContext';
 
 export const YOUTUBE_PARENT_WARNING =
-  'Bạn sắp rời Dippie để xem trên YouTube. YouTube có thể hiện quảng cáo và video khác không dành cho trẻ em.';
+  'Bạn sắp rời Dieppie để xem trên YouTube. YouTube có thể hiện quảng cáo và video khác không dành cho trẻ em.';
 
 export function YouTubeLink({
   url,
@@ -52,7 +52,7 @@ export function YouTubeLink({
               <p>{YOUTUBE_PARENT_WARNING}</p>
             </div>
             <p className="text-xs leading-relaxed text-muted">
-              Video sẽ mở ở thẻ mới. Ba mẹ nhớ xem cùng bé khi rời khỏi Dippie.
+              Video sẽ mở ở thẻ mới. Ba mẹ nhớ xem cùng bé khi rời khỏi Dieppie.
             </p>
           </div>
           <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
@@ -62,7 +62,7 @@ export function YouTubeLink({
               className="btn-secondary w-full sm:w-auto text-xs"
               onClick={() => setOpen(false)}
             >
-              Ở lại Dippie
+              Ở lại Dieppie
             </button>
             <a
               href={safe}

@@ -430,7 +430,7 @@ export function FamilySetupWizard({
       {step === 'child' && (
         <form onSubmit={handleChildStep} className="mt-5 space-y-5">
           <p className="text-base leading-relaxed text-muted">
-            Đặt tên thân mật ở nhà và chọn hình đại diện để bé nhận ra góc xem phim riêng của bé ngay khi mở Dippie.
+            Đặt tên thân mật ở nhà và chọn hình đại diện để bé nhận ra góc xem phim riêng của bé ngay khi mở Dieppie.
           </p>
           <div>
             <label htmlFor="wizard-child-name-input" className="mb-1.5 block text-sm font-semibold text-ink">

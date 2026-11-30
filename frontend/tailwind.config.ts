@@ -1,5 +1,7 @@
 import type { Config } from 'tailwindcss';
 
+const color = (token: string) => `rgb(var(--color-${token}) / <alpha-value>)`;
+
 const config: Config = {
   content: [
     './app/**/*.{js,ts,jsx,tsx,mdx}',
@@ -11,48 +13,52 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        ink: '#203328',
-        paper: '#f7f3e9',
-        'paper-white': '#fffdf6',
-        muted: '#516359',
-        sage: '#8dad86',
-        mint: '#c9ddbd',
-        background: '#f7f3e9',
-        foreground: '#203328',
+        ink: color('ink'),
+        paper: color('canvas'),
+        'paper-white': color('surface'),
+        muted: color('muted'),
+        sage: color('sage'),
+        mint: color('sage-light'),
+        honey: color('honey'),
+        terracotta: color('terracotta'),
+        background: color('canvas'),
+        foreground: color('ink'),
         surface: {
-          DEFAULT: '#fffdf6',
-          elevated: '#e9e4d7',
-          muted: '#f1eddf',
-          hover: '#dce8d4',
-          border: '#203328',
+          DEFAULT: color('surface'),
+          elevated: color('elevated'),
+          muted: color('canvas'),
+          hover: color('sage-light'),
+          border: color('outline'),
         },
         brand: {
-          DEFAULT: '#8dad86',
-          foreground: '#18241e',
-          hover: '#a9c5a0',
-          active: '#718d6b',
-          dark: '#36563c',
-          light: '#c9ddbd',
-          muted: '#dce8d4',
-          subtle: 'rgba(141, 173, 134, 0.18)',
+          DEFAULT: color('sage'),
+          foreground: color('ink'),
+          hover: color('sage-hover'),
+          active: color('sage-active'),
+          dark: color('forest'),
+          rose: color('rose'),
+          light: color('sage-light'),
+          muted: color('sage-light'),
+          subtle: 'rgb(var(--color-sage) / 0.18)',
         },
         danger: {
           DEFAULT: '#ef4444',
           hover: '#dc2626',
           muted: '#7f1d1d',
         },
-        cinema: { red: '#8dad86', 'red-hover': '#718d6b', 'red-muted': '#dce8d4' },
+        cinema: { red: color('sage'), 'red-hover': color('sage-active'), 'red-muted': color('sage-light') },
       },
       fontFamily: {
-        sans: ['ui-sans-serif', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+        sans: ['var(--font-body)'],
         display: ['var(--font-display)'],
       },
       boxShadow: {
-        'brand-sm': '3px 3px 0 #18241e',
-        'brand-lg': '5px 5px 0 #18241e',
-        'red-sm': '3px 3px 0 #18241e',
-        'red-lg': '5px 5px 0 #18241e',
-        'card-hover': '4px 4px 0 #18241e',
+        brand: 'var(--shadow-card)',
+        'brand-sm': 'var(--shadow-press)',
+        'brand-lg': 'var(--shadow-panel)',
+        'red-sm': 'var(--shadow-press)',
+        'red-lg': 'var(--shadow-panel)',
+        'card-hover': 'var(--shadow-panel)',
       },
       transitionTimingFunction: {
         'in-out-smooth': 'cubic-bezier(0.65, 0, 0.35, 1)',
@@ -61,9 +67,9 @@ const config: Config = {
       },
       transitionDuration: {
         fast: '180ms',
-        smooth: '320ms',
-        reveal: '750ms',
-        progress: '900ms',
+        smooth: '220ms',
+        reveal: '240ms',
+        progress: '240ms',
       },
       animation: {
         'fade-in': 'fadeIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards',

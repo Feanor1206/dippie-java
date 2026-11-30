@@ -113,9 +113,9 @@ export function AdminConfirmDialog({
       aria-modal="true"
       aria-labelledby="admin-confirm-dialog-title"
       aria-describedby="admin-confirm-dialog-desc"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm animate-fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/70 p-4 animate-fade-in"
     >
-      <div className="relative w-full max-w-md rounded-xl border border-surface-border bg-surface p-6 shadow-2xl">
+      <div className="comic-panel relative w-full max-w-md p-5 sm:p-6">
         <button
           type="button"
           onClick={onCancel}

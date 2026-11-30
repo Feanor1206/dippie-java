@@ -110,9 +110,9 @@ export function QuickSaveButtons({
   } = useWatchlist();
 
   const isOverlay = variant === 'overlay';
-  const shapeClass = isOverlay ? `${ICON_BUTTON_CLASS} rounded-full shadow-sm` : `${ICON_BUTTON_CLASS} rounded-md`;
+  const shapeClass = `${ICON_BUTTON_CLASS} rounded-lg`;
   const idleClass = isOverlay
-    ? 'border-ink/40 bg-paper-white/95 text-ink hover:bg-mint'
+    ? 'border-surface-border bg-paper-white text-ink hover:bg-mint'
     : 'border-surface-border bg-surface text-muted hover:bg-surface-hover hover:text-ink';
 
   const actions = [
@@ -130,7 +130,7 @@ export function QuickSaveButtons({
       active: isFavorite(itemId),
       pending: isActionPending(itemId, 'favorite'),
       unconfirmed: isActionUnconfirmed(itemId, 'favorite'),
-      activeClass: 'border-ink bg-[#f2d18c] text-ink hover:bg-[#f7dfa8]',
+      activeClass: 'border-ink bg-brand-rose/45 text-ink hover:bg-brand-rose/60',
       testId: testIdPrefix ? `${testIdPrefix}-quick-favorite` : 'quick-favorite-btn',
       onToggle: () => void toggleFavorite(itemId, title, poster),
     },
@@ -230,7 +230,7 @@ export function ItemLibraryPanel({
       active: isFavorite(itemId),
       pending: isActionPending(itemId, 'favorite'),
       unconfirmed: isActionUnconfirmed(itemId, 'favorite'),
-      activeClass: 'border-ink bg-[#f2d18c] text-ink hover:bg-[#f7dfa8]',
+      activeClass: 'border-ink bg-brand-rose/45 text-ink hover:bg-brand-rose/60',
       testId: `${testIdPrefix}-favorite-toggle`,
       onToggle: () => void toggleFavorite(itemId, title, poster),
     },
@@ -241,7 +241,7 @@ export function ItemLibraryPanel({
       data-testid={`${testIdPrefix}-library-controls`}
       className={
         compact
-          ? 'mt-4 w-fit max-w-full rounded-lg border border-ink/25 bg-paper-white/95 p-2.5 text-ink shadow-sm'
+          ? 'mt-3 w-fit max-w-full text-ink'
           : 'mt-4 border-t border-surface-border pt-4'
       }
     >
@@ -336,7 +336,7 @@ export function ItemLibraryPanel({
                   onClick={() => void rateMovie(itemId, score, title)}
                   className={`flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-md border text-xs font-bold transition-colors cursor-pointer disabled:opacity-60 ${
                     active
-                      ? 'border-ink bg-[#f2d18c] text-ink shadow-sm'
+                      ? 'border-ink bg-honey text-ink shadow-sm'
                       : 'border-surface-border bg-surface-muted text-muted hover:bg-surface-hover hover:text-ink'
                   }`}
                 >

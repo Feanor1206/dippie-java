@@ -1,5 +1,6 @@
 import React, { useRef } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
+import { BrandLoading } from '@/components/ui/Brand';
 import { cleanMediaTitle, formatDurationMs, resolveRatingSummary } from '@/lib/labels';
 import * as motion from '@/lib/motion';
 import { NextEpisodeAction } from '@/features/series/components/NextEpisodeAction';
@@ -103,9 +104,9 @@ export default function SeriesDetailPage() {
   if (playback.isLoadingSeries) {
     return (
       <main id="main-content" tabIndex={-1} className="series-page mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <div role="status" className="space-y-6 animate-pulse">
-          <span className="sr-only">Đang tải phim bộ…</span>
-          <div className="rounded-xl border border-surface-border/40 bg-paper-white p-6 sm:p-8 space-y-3">
+        <div className="loading-shelf space-y-6">
+          <BrandLoading>Đang tải phim bộ…</BrandLoading>
+          <div className="animate-pulse rounded-xl border border-surface-border/40 bg-paper-white p-6 sm:p-8 space-y-3">
             <div className="h-3.5 w-28 rounded bg-surface-elevated" />
             <div className="h-8 w-2/3 max-w-md rounded bg-surface-elevated" />
             <div className="flex gap-2">
@@ -114,8 +115,8 @@ export default function SeriesDetailPage() {
               <div className="h-5 w-20 rounded bg-surface-elevated" />
             </div>
           </div>
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
-            <div className="lg:col-span-2 space-y-4">
+          <div className="grid grid-cols-1 gap-8 animate-pulse lg:grid-cols-3">
+          <div className="lg:col-span-2 space-y-4">
               <div className="aspect-video w-full rounded-xl border border-surface-border/40 bg-surface-elevated" />
               <div className="h-28 rounded-xl border border-surface-border/40 bg-paper-white" />
             </div>
@@ -222,8 +223,8 @@ export default function SeriesDetailPage() {
           />
         </div>
 
-        <div data-testid="series-player-section" className="order-1 grid grid-cols-1 gap-8 md:order-2 lg:grid-cols-3">
-          <div className="min-w-0 lg:col-span-2 space-y-4">
+        <div data-testid="series-player-section" className="screen-layout order-1 grid grid-cols-1 gap-8 md:order-2 lg:grid-cols-[minmax(0,1fr)_minmax(280px,0.42fr)]">
+          <div className="min-w-0 space-y-4">
             <EpisodePlayerPanel
               seriesTitle={series.title}
               seriesPosterUrl={playback.seriesCard?.posterUrl || playback.seriesCard?.backdropUrl || ''}

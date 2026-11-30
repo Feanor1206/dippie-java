@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as ReactRouter from 'react-router';
 import { Link } from 'react-router';
+import { Search } from 'lucide-react';
+import { MascotIllustration } from '@/components/ui/Brand';
 import { FilmShelf } from '@/features/movies/components/FilmShelf';
 import { ContinueWatching } from '@/features/movies/components/ContinueWatching';
 import { SeriesRow } from '@/features/series/components/SeriesRow';
@@ -18,7 +20,6 @@ import {
 import { type CatalogGenreOption } from '@/lib/services/catalogService';
 import { useCatalogGenres } from '@/lib/hooks/useCatalogData';
 import { genreLabel } from '@/lib/labels';
-import coverArt from '@/assets/dippie-cover.svg';
 
 const MAX_WATCHED_ID_LENGTH = 100;
 const MAX_QUICK_GENRES = 4;
@@ -36,7 +37,7 @@ const DEFAULT_GENRE_TOPICS: CatalogGenreOption[] = [
 ];
 
 export default function HomePage() {
-  const { status, token, user } = useAuth();
+  const { status, token, user, isKidMode } = useAuth();
   const navigate = typeof ReactRouter.useNavigate === 'function' ? ReactRouter.useNavigate() : null;
   const pageRef = useRef<HTMLElement>(null);
   const userId = status === 'authenticated' ? user?.id ?? null : null;
@@ -158,19 +159,17 @@ export default function HomePage() {
     </div>
   );
 
-  if (useAuth()?.isKidMode) return <KidHomeExperience films={films} recommendedMovies={result?.movies || []} recommendationsLoading={result === undefined} moodControls={moodChipBar} emptyRecommendationMessage={activeMoodLabel ? `Chưa có phim phù hợp cho mục "${activeMoodLabel}".` : 'Chưa có phim nào ở mục này.'} onResetMood={selectedMood ? () => setSelectedMood(null) : undefined} onRetryRecommendations={result === null ? () => { setState(null); setRetry((n) => n + 1); } : undefined} />;
+  if (isKidMode) return <KidHomeExperience films={films} recommendedMovies={result?.movies || []} recommendationsLoading={result === undefined} moodControls={moodChipBar} emptyRecommendationMessage={activeMoodLabel ? `Chưa có phim phù hợp cho mục "${activeMoodLabel}".` : 'Chưa có phim nào ở mục này.'} onResetMood={selectedMood ? () => setSelectedMood(null) : undefined} onRetryRecommendations={result === null ? () => { setState(null); setRetry((n) => n + 1); } : undefined} />;
 
   return (
     <main ref={pageRef} id="main-content" tabIndex={-1} className="page-shell home-page">
       <section className="cover-grid" aria-labelledby="cover-title">
         <div className="cover-copy">
           <h1 id="cover-title">
-            <span data-hero-word="" className="inline-block">Hoạt</span>{' '}
-            <span data-hero-word="" className="inline-block">hình</span>{' '}
-            <span data-hero-word="" className="inline-block">cho</span>{' '}
-            <span data-hero-word="" className="motion-underline-sweep">cả nhà</span>
+            <span data-hero-word="">Giờ phim</span>{' '}
+            <em data-hero-word="">của cả nhà</em>
           </h1>
-          <p data-hero-fade="" className="cover-intro">Tìm nhanh theo tên phim, tập phim hoặc câu chuyện yêu thích.</p>
+          <p data-hero-fade="" className="cover-intro">Tìm theo tên phim, tập phim hoặc nhân vật.</p>
           <form
             role="search"
             data-hero-fade=""
@@ -185,9 +184,10 @@ export default function HomePage() {
                 window.location.assign(target);
               }
             }}
-            className="flex w-full max-w-md flex-wrap items-center gap-2 sm:flex-nowrap"
+            className="cover-search"
           >
-            <div className="input-shell flex min-h-[46px] min-w-0 flex-1 items-center rounded-md border border-[#a6b4a4] bg-paper-white px-3">
+            <div className="input-shell flex min-w-0 flex-1 items-center gap-2 rounded-lg border border-surface-border bg-paper-white px-3">
+              <Search size={18} className="shrink-0 text-brand-dark" aria-hidden="true" />
               <label htmlFor="home-search-input" className="sr-only">
                 Tìm phim hoạt hình hoặc nhân vật
               </label>
@@ -199,14 +199,14 @@ export default function HomePage() {
                 enterKeyHint="search"
                 value={heroQuery}
                 onChange={(event) => setHeroQuery(event.target.value)}
-                placeholder="Nhập tên phim hoặc nhân vật…"
-                className="w-full min-w-0 bg-transparent text-base sm:text-sm text-ink placeholder:text-muted focus:outline-none"
+                placeholder="Từ khóa…"
+                className="min-h-[46px] w-full min-w-0 bg-transparent text-base text-ink placeholder:text-muted focus:outline-none"
               />
             </div>
             <button
               type="submit"
               data-testid="home-hero-search-submit"
-              className="cover-cta motion-sheen shrink-0 cursor-pointer"
+              className="cover-cta shrink-0"
             >
               Tìm phim
             </button>
@@ -226,20 +226,14 @@ export default function HomePage() {
           </nav>
         </div>
 
-        <div data-hero-fade="" className="cover-art-panel">
-          <img
-            src={coverArt}
-            alt="Bạn nhỏ và thỏ đi đến rạp chiếu phim trong rừng"
-            width="760"
-            height="580"
-            decoding="async"
-          />
+        <div className="cover-art-panel" aria-hidden="true">
+          <MascotIllustration slot="home" fetchPriority="high" />
         </div>
       </section>
 
       <KidModeDashboard />
       <ContinueWatching films={films} />
-      <SeriesRow />
+      <SeriesRow title="Phim bộ nổi bật" />
       <FilmShelf
         movies={result?.movies || []}
         subtitle={result?.reasoning === 'Gợi ý từ kho phim.' ? '' : result?.reasoning}

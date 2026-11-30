@@ -103,7 +103,7 @@ export function EpisodeSidebar({
 
   return (
     <div className="space-y-6">
-      <div className="rounded-xl border border-surface-border bg-surface p-5">
+      <div className="episode-list">
         <div className="flex items-center justify-between border-b border-surface-border pb-3">
           <div className="flex items-center gap-2">
             <h3 className="text-sm font-bold text-ink">Danh sách tập ({seasonEpisodes.length})</h3>
