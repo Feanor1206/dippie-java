@@ -52,7 +52,7 @@ export function EditorialHero({ movie }: { movie: Movie | null }) {
           />
         ) : (
           <div className="h-full w-full bg-gradient-to-br from-zinc-900 via-zinc-950 to-black flex items-center justify-center">
-            <span className="text-zinc-800 font-bold text-4xl select-none">Dippie</span>
+            <span className="text-zinc-800 font-bold text-4xl select-none">Dieppie</span>
           </div>
         )}
 

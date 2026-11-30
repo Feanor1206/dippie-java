@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import { Link } from 'react-router';
+import { BrandWordmark } from '@/components/ui/Brand';
 import { type CatalogGenreOption } from '@/lib/services/catalogService';
 import { useCatalogGenres } from '@/lib/hooks/useCatalogData';
 import * as motion from '@/lib/motion';
@@ -8,8 +9,6 @@ const FALLBACK_FOOTER_GENRES: CatalogGenreOption[] = [
   { id: 'family', label: 'Phim gia đình', count: 1 },
   { id: 'comedy', label: 'Hài hước', count: 1 },
 ];
-
-const FOOTER_LINK_CLASS = 'inline-flex min-h-[44px] items-center hover:text-ink transition-colors';
 
 function formatFooterGenreLabel(option: CatalogGenreOption): string {
   if (option.id.toLowerCase() === 'family' || option.label.trim() === 'Gia đình') {
@@ -30,54 +29,59 @@ export function Footer() {
   }, [fetchedGenres]);
 
   return (
-    <footer className="comic-footer mt-auto border-t border-surface-border bg-surface">
-      <div className="page-shell flex flex-col gap-6 py-8 sm:flex-row sm:items-center sm:justify-between text-ink/85">
+    <footer className="comic-footer">
+      <div className="page-shell grid gap-4 py-8 lg:grid-cols-[auto_1fr] lg:gap-x-12">
         <Link
           to="/"
-          className="comic-wordmark inline-flex min-h-[44px] items-center text-2xl font-bold text-ink hover:text-brand-dark transition-colors"
+          aria-label="Dieppie, trang chủ"
+          className="inline-flex min-h-[44px] w-fit items-center rounded-md"
         >
-          Dippie
+          <BrandWordmark variant="lockup" />
         </Link>
-        <nav aria-label="Liên kết cuối trang" className="flex flex-wrap gap-x-6 gap-y-0 text-xs font-medium">
-          <Link to="/series" className={FOOTER_LINK_CLASS}>
+        <nav aria-label="Liên kết cuối trang" className="flex flex-wrap gap-x-5 text-sm font-medium">
+          <Link to="/series" className="footer-link">
             Phim bộ
           </Link>
-          <Link to="/search" className={FOOTER_LINK_CLASS}>
+          <Link to="/search" className="footer-link">
             Kho phim
           </Link>
           {genreLinks.map((g) => (
-            <Link key={g.id} to={`/search?genre=${encodeURIComponent(g.id)}`} className={FOOTER_LINK_CLASS}>
+            <Link key={g.id} to={`/search?genre=${encodeURIComponent(g.id)}`} className="footer-link">
               {formatFooterGenreLabel(g)}
             </Link>
           ))}
-          <Link to="/profile" className={FOOTER_LINK_CLASS}>
+          <Link to="/profile" className="footer-link">
             Thư viện
           </Link>
-          <Link to="/gia-dinh" className={FOOTER_LINK_CLASS}>
+          <Link to="/gia-dinh" className="footer-link">
             Góc gia đình
           </Link>
-          <Link to="/dieu-khoan" className={FOOTER_LINK_CLASS}>Điều khoản sử dụng</Link>
-          <Link to="/quyen-rieng-tu" className={FOOTER_LINK_CLASS}>Chính sách quyền riêng tư</Link>
-          <button
-            type="button"
-            data-testid="motion-reduce-toggle"
-            aria-pressed={motionPref.reduced}
-            onClick={motionPref.toggle}
-            className={`${FOOTER_LINK_CLASS} cursor-pointer`}
-          >
-            {motionPref.reduced ? 'Đã giảm chuyển động' : 'Giảm chuyển động'}
-          </button>
-          <button
-            type="button"
-            data-testid="footer-large-text-toggle"
-            aria-pressed={largeTextPref.largeText}
-            onClick={largeTextPref.toggle}
-            className={`${FOOTER_LINK_CLASS} cursor-pointer`}
-          >
-            {largeTextPref.largeText ? 'Đã bật cỡ chữ lớn' : 'Cỡ chữ lớn'}
-          </button>
+          <Link to="/dieu-khoan" className="footer-link">Điều khoản sử dụng</Link>
+          <Link to="/quyen-rieng-tu" className="footer-link">Chính sách quyền riêng tư</Link>
         </nav>
-        <span className="text-xs text-ink/85">© Dippie 2026</span>
+        <div className="footer-utilities lg:col-span-2">
+          <span>© Dieppie 2026</span>
+          <div className="flex flex-wrap gap-x-4">
+            <button
+              type="button"
+              data-testid="motion-reduce-toggle"
+              aria-pressed={motionPref.reduced}
+              onClick={motionPref.toggle}
+              className="footer-link cursor-pointer"
+            >
+              {motionPref.reduced ? 'Đã giảm chuyển động' : 'Giảm chuyển động'}
+            </button>
+            <button
+              type="button"
+              data-testid="footer-large-text-toggle"
+              aria-pressed={largeTextPref.largeText}
+              onClick={largeTextPref.toggle}
+              className="footer-link cursor-pointer"
+            >
+              {largeTextPref.largeText ? 'Đã bật cỡ chữ lớn' : 'Cỡ chữ lớn'}
+            </button>
+          </div>
+        </div>
       </div>
     </footer>
   );

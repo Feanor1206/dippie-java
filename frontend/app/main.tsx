@@ -5,6 +5,7 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-route
 import { Footer } from '@/components/layout/Footer';
 import { OfflineBanner } from '@/components/layout/OfflineBanner';
 import { Navbar } from '@/components/layout/Navbar';
+import { BrandLoading } from '@/components/ui/Brand';
 import { PostSignupFamilyModal } from '@/features/account/components/PostSignupFamilyModal';
 import { ProfilePickerModal } from '@/features/profiles/components/ProfilePickerModal';
 import { AuthProvider, useAuth } from '@/lib/context/AuthContext';
@@ -103,7 +104,7 @@ function App() {
       <ProfilePickerModal />
       <PostSignupFamilyModal />
       <OfflineBanner />
-      <Suspense fallback={<main id="main-content" tabIndex={-1} className="page-shell comic-loading"><span role="status">Đang mở trang…</span></main>}>
+      <Suspense fallback={<main id="main-content" tabIndex={-1} className="page-shell comic-loading"><BrandLoading>Đang mở trang…</BrandLoading></main>}>
         <Routes location={effectiveLocation}>
           <Route path="/" element={<HomePage />} />
           <Route path="/search" element={<SearchPage />} />

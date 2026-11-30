@@ -150,7 +150,7 @@ export function CatalogImportModal({ onClose, onImportSuccess }: CatalogImportMo
   };
 
   return (
-    <div className="rounded-xl border border-surface-border bg-surface-elevated p-6 shadow-2xl">
+    <div className="comic-panel p-4 sm:p-6">
       <div className="flex items-center justify-between border-b border-surface-border pb-4">
         <div className="flex items-center gap-3">
           <div className="grid h-10 w-10 place-items-center rounded-lg bg-brand/10 text-brand-dark">

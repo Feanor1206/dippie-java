@@ -308,7 +308,7 @@ export function WatchPetWidget({
                 >
                   {savedProgressLabel
                     ? `Đã lưu chỗ đang xem (${savedProgressLabel}). Xem tiếp ngay sau khi nghỉ mắt xong nhé!`
-                    : 'Dippie đã lưu chỗ bé đang xem dở rồi. Nghỉ mắt xong là xem tiếp ngay nhé!'}
+                    : 'Dieppie đã lưu chỗ bé đang xem dở rồi. Nghỉ mắt xong là xem tiếp ngay nhé!'}
                 </div>
 
                 <a
@@ -381,8 +381,8 @@ export function WatchPetWidget({
                 >
                   <p className="font-bold">
                     {savedProgressLabel
-                      ? `Dippie đã lưu chỗ đang xem (${savedProgressLabel}) rồi.`
-                      : 'Dippie đã lưu lại tập phim bé đang xem dở rồi.'}
+                      ? `Dieppie đã lưu chỗ đang xem (${savedProgressLabel}) rồi.`
+                      : 'Dieppie đã lưu lại tập phim bé đang xem dở rồi.'}
                   </p>
                   <p data-testid="watch-pet-next-available" className="mt-0.5 text-muted">
                     Bé có thể xem tiếp ngay sau {watchPet.restMinutes} phút nghỉ mắt, hoặc dừng xem hôm nay nhé.

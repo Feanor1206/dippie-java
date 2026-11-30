@@ -128,7 +128,7 @@ export default function AdminAuditPage() {
             <ClipboardList size={14} aria-hidden="true" />
             <span>Quản trị hệ thống</span>
           </div>
-          <h1 className="mt-1 text-2xl font-extrabold text-ink sm:text-3xl">
+          <h1 className="page-title mt-1">
             Nhật ký hệ thống
           </h1>
           <p className="mt-1 text-sm text-muted">

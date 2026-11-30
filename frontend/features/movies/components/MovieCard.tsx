@@ -1,9 +1,9 @@
 import { YouTubeLink } from '@/components/ui/YouTubeLink';
 import { useOptionalAuth } from '@/lib/context/AuthContext';
-import { safeImageUrl } from '@/lib/safeUrl';
-import React, { useState } from 'react';
+import React from 'react';
 import { Link } from 'react-router';
-import { Bookmark, Check, Film, Heart, Loader2, RefreshCw, Star } from 'lucide-react';
+import { Bookmark, Heart, Loader2, RefreshCw, Star } from 'lucide-react';
+import { ArtworkImage } from '@/features/series/components/ArtworkImage';
 import {
   cleanMediaTitle,
   formatGenreList,
@@ -35,7 +35,6 @@ export function MovieCard({ movie, fluid = false, actionMode = 'watchlist' }: Mo
   } = useWatchlist();
   const auth = typeof useOptionalAuth === 'function' ? useOptionalAuth() : null;
   const isKidMode = Boolean(auth?.isKidMode);
-  const [posterError, setPosterError] = useState(false);
 
   const displayTitle = cleanMediaTitle(movie.title);
   const isFavoriteMode = actionMode === 'favorite';
@@ -77,7 +76,6 @@ export function MovieCard({ movie, fluid = false, actionMode = 'watchlist' }: Mo
 
   const compactPoster =
     typeof toCompactCardArtworkUrl === 'function' ? toCompactCardArtworkUrl(movie.poster) : movie.poster;
-  const hasPoster = Boolean(compactPoster && compactPoster.trim() && !posterError);
   const ratingSummary = resolveRatingSummary(movie);
   const metaLine = [formatYear(movie.year), formatRuntime(movie.runtime)].filter(Boolean).join(' · ');
   const genresText = formatGenreList(movie.genres);
@@ -95,63 +93,44 @@ export function MovieCard({ movie, fluid = false, actionMode = 'watchlist' }: Mo
   return (
     <div
       data-reveal-item=""
-      className={`group relative block outline-none transition-transform duration-smooth ease-out-smooth hover:-translate-y-1 ${
+      className={`group min-w-0 ${
         fluid ? 'w-full' : 'w-[155px] shrink-0 sm:w-[185px] md:w-[205px]'
       }`}
     >
-      <article className="comic-card overflow-hidden rounded-xl border border-surface-border bg-surface transition-all duration-smooth ease-out-smooth hover:border-brand/40 group-hover:shadow-card-hover">
-        <div className="relative aspect-[4/5] w-full overflow-hidden bg-surface-elevated">
-          {hasPoster ? (
-            <img
-              src={safeImageUrl(compactPoster || undefined)}
-              alt={displayTitle}
-              loading="lazy"
-              decoding="async"
-              referrerPolicy="no-referrer"
-              onError={() => setPosterError(true)}
-              className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-            />
-          ) : (
-            <div className="flex h-full w-full flex-col items-center justify-center p-3 text-center bg-surface-elevated text-muted">
-              <Film size={28} className="mb-2 text-muted" />
-              <span className="text-[0.6875rem] font-medium leading-tight line-clamp-2 text-muted">{displayTitle}</span>
-            </div>
-          )}
-
+      <article className="movie-card h-full">
+        <ArtworkImage src={compactPoster} alt="" title={displayTitle} seed={movie.id} aspectClassName="aspect-[4/5]">
           <span
             data-testid="movie-rating-badge"
-            className="absolute top-2 left-2 z-10 flex items-center gap-1 rounded bg-black/75 px-2 py-0.5 text-[0.6875rem] font-bold text-amber-300 border border-white/10 backdrop-blur-md"
+            className="film-art-badge film-label inline-flex items-center gap-1"
           >
             {ratingSummary.hasRating ? (
               <>
-                <Star size={11} className="fill-amber-400 text-amber-400" aria-hidden="true" />
+                <Star size={12} className="fill-current" aria-hidden="true" />
                 {ratingSummary.compactLabel}
               </>
             ) : (
-              <span className="font-medium text-paper-white/95">{ratingSummary.compactLabel}</span>
+              <span>{ratingSummary.compactLabel}</span>
             )}
           </span>
 
           {isUnconfirmed && (
             <span
               data-testid="unconfirmed-badge"
-              className="absolute bottom-2 left-2 z-10 flex items-center gap-1 rounded bg-amber-500/95 px-2 py-0.5 text-[0.625rem] font-bold text-zinc-950 shadow-md border border-amber-300 backdrop-blur-md"
+              className="absolute bottom-2 left-2 flex items-center gap-1 rounded bg-honey px-2 py-1 text-xs font-semibold text-ink"
             >
               <RefreshCw size={10} className="stroke-[2.5]" />
               {unconfirmedIntent === 'add' ? 'Chưa lưu' : 'Chưa bỏ'}
             </span>
           )}
 
-          <Link
-            to={mediaHref}
-            aria-label={`Xem chi tiết ${displayTitle}`}
-            className="absolute inset-0 z-10 flex items-center justify-center bg-black/50 opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-within:opacity-100 cursor-pointer"
-          >
-            <span className="inline-flex items-center gap-1.5 rounded-lg bg-brand px-3.5 py-1.5 text-xs font-bold text-zinc-950 shadow-brand-sm backdrop-blur-sm transition-transform duration-150 hover:scale-105 hover:bg-brand-hover">
-              Xem chi tiết
-            </span>
-          </Link>
+        </ArtworkImage>
 
+        <div className="movie-card-body">
+          <h3 className="movie-card-title">
+            <Link to={mediaHref} className="movie-card-link">
+              {displayTitle}
+            </Link>
+          </h3>
           <button
             type="button"
             data-testid={isFavoriteMode ? 'movie-card-favorite-btn' : 'movie-card-watchlist-btn'}
@@ -165,14 +144,12 @@ export function MovieCard({ movie, fluid = false, actionMode = 'watchlist' }: Mo
               if (isFavoriteMode) void toggleFavorite(movie.id, displayTitle, movie.poster);
               else void toggleWatchlist(movie.id, displayTitle, movie.poster);
             }}
-            className={`absolute top-2 right-2 z-20 flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-full backdrop-blur-md transition-all duration-150 cursor-pointer focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none disabled:opacity-60 ${
+            className={`movie-card-actions icon-button disabled:opacity-60 ${
               isUnconfirmed
-                ? 'bg-amber-400 text-zinc-950 shadow-md border border-amber-300 hover:bg-amber-300 ring-2 ring-amber-400/40'
+                ? 'border-ink bg-honey text-ink'
                 : isSaved
-                ? isFavoriteMode
-                  ? 'bg-[#f2d18c] text-ink border border-ink shadow-brand-sm'
-                  : 'bg-brand text-zinc-950 shadow-brand-sm'
-                : 'bg-black/60 text-paper-white border border-white/10 hover:bg-brand hover:text-zinc-950 hover:border-brand'
+                ? isFavoriteMode ? 'bg-brand-rose/45 text-ink' : 'bg-mint text-ink'
+                : 'bg-paper-white text-ink'
             }`}
           >
             {isPending ? (
@@ -181,22 +158,10 @@ export function MovieCard({ movie, fluid = false, actionMode = 'watchlist' }: Mo
               <RefreshCw size={15} className="stroke-[2.5]" />
             ) : isFavoriteMode ? (
               <Heart size={15} className={isSaved ? 'fill-current' : ''} />
-            ) : isSaved ? (
-              <Check size={15} />
             ) : (
-              <Bookmark size={15} />
+              <Bookmark size={15} className={isSaved ? 'fill-current' : ''} />
             )}
           </button>
-        </div>
-
-        <div className="border-t border-surface-border p-3">
-          <Link
-            to={mediaHref}
-            className="block truncate text-sm font-semibold text-ink transition-colors hover:text-brand-dark focus-visible:outline-none focus-visible:text-brand-dark"
-          >
-            {displayTitle}
-          </Link>
-
           {externalOnly && !isKidMode && (
             <span
               data-testid="movie-external-badge"
@@ -222,7 +187,7 @@ export function MovieCard({ movie, fluid = false, actionMode = 'watchlist' }: Mo
             <YouTubeLink
               url={externalYoutubeUrl}
               testId="movie-open-youtube-link"
-              className="mt-1 inline-flex min-h-[44px] items-center text-xs font-semibold text-brand-dark underline underline-offset-4"
+              className="relative z-20 inline-flex min-h-[44px] items-center text-xs font-semibold text-brand-dark underline underline-offset-4"
             >
               Mở trên YouTube
             </YouTubeLink>

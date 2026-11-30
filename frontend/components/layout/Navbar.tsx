@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router';
+import { ChevronDown, LogIn, Menu, MessageCircle, Search, X } from 'lucide-react';
+import { BrandWordmark } from '@/components/ui/Brand';
 import { scrollToHashTarget } from '@/lib/hashScroll';
 import { getUserInitials } from '@/lib/labels';
 import * as motion from '@/lib/motion';
@@ -137,17 +139,18 @@ export function Navbar() {
 
   return (
     <>
-      <header className="comic-navbar sticky top-0 z-40 border-b border-surface-border/25 bg-background">
-        <nav aria-label="Điều hướng chính" className="page-shell flex h-[68px] items-center justify-between gap-1 sm:gap-2">
-          <div className="flex shrink-0 items-center gap-2 md:gap-3.5 lg:gap-7">
+      <header className="comic-navbar sticky top-0 z-40">
+        <nav aria-label="Điều hướng chính" className="page-shell flex items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-4 xl:gap-8">
             <Link
               to="/"
-              className="flex shrink-0 items-center gap-2 text-xl font-bold tracking-tight text-ink outline-none focus-visible:ring-2 focus-visible:ring-brand rounded px-0.5 sm:px-1"
+              aria-label="Dieppie, trang chủ"
+              className="flex min-h-[44px] min-w-0 items-center rounded-md"
             >
-              <span className="comic-wordmark">Dippie</span>
+              <BrandWordmark />
             </Link>
 
-            <div className="hidden md:flex items-center gap-2.5 lg:gap-5">
+            <div className="hidden shrink-0 items-center gap-0.5 lg:flex xl:gap-1">
               {desktopNavLinks.map((link) => {
                 const isActive = isActiveLink(link.href);
                 return (
@@ -156,9 +159,7 @@ export function Navbar() {
                     to={link.href}
                     data-testid={link.href === '/gia-dinh' ? 'nav-family-link' : undefined}
                     aria-current={isActive ? 'page' : undefined}
-                    className={`inline-flex min-h-[44px] items-center whitespace-nowrap text-xs lg:text-sm font-medium transition-colors ${
-                      isActive ? 'text-brand-dark font-semibold' : 'text-muted hover:text-ink'
-                    }`}
+                    className="nav-link"
                   >
                     {link.name}
                     {link.count !== undefined && link.count > 0 && (
@@ -178,7 +179,7 @@ export function Navbar() {
                 type="button"
                 data-testid="header-pick-child-button"
                 onClick={() => openProfilePicker?.()}
-                className="min-h-[44px] inline-flex items-center gap-1.5 rounded-lg border-2 border-ink bg-mint px-3.5 text-sm font-bold text-ink shadow-[2px_2px_0_#203328] transition-colors hover:bg-brand cursor-pointer"
+                className="btn-secondary whitespace-nowrap px-2.5"
               >
                 Chọn bé
               </button>
@@ -186,11 +187,13 @@ export function Navbar() {
 
             <button
               type="button"
+              aria-label="Hỏi CineBot"
               title="Nhờ CineBot tìm phim theo tên, nhân vật hoặc cảnh phim bạn nhớ"
               onClick={openChat}
-              className="min-h-[44px] min-w-[44px] inline-flex items-center gap-1.5 rounded-lg border-2 border-ink bg-[#f2d18c] px-3.5 text-sm font-bold text-ink shadow-[2px_2px_0_#203328] transition-colors hover:bg-[#f7dfa8] cursor-pointer"
+              className="nav-cinebot btn-secondary whitespace-nowrap px-3"
             >
-              Hỏi CineBot
+              <MessageCircle size={17} aria-hidden="true" />
+              CineBot
             </button>
 
           {isAuthenticated && user ? (
@@ -227,7 +230,8 @@ export function Navbar() {
                     {userInitials}
                   </div>
                 )}
-                <span className="font-medium max-w-[110px] truncate">{userDisplayName}</span>
+                <span className="hidden max-w-[110px] truncate font-medium xl:inline">{userDisplayName}</span>
+                <ChevronDown size={14} aria-hidden="true" />
               </button>
 
               {userDropdownOpen && (
@@ -369,7 +373,7 @@ export function Navbar() {
               type="button"
               data-testid="nav-login-button"
               onClick={() => openAuthModal('login')}
-              className="min-h-[44px] rounded-lg border-2 border-ink bg-brand px-3.5 text-sm font-bold text-ink shadow-[2px_2px_0_#203328] hover:bg-brand-hover active:bg-brand-active cursor-pointer"
+              className="nav-login whitespace-nowrap px-4"
             >
               Đăng nhập
             </button>
@@ -382,7 +386,7 @@ export function Navbar() {
               type="button"
               data-testid="tablet-pick-child-button"
               onClick={() => openProfilePicker?.()}
-              className="hidden md:inline-flex min-h-[44px] items-center rounded-lg border-2 border-ink bg-mint px-2.5 text-xs font-bold text-ink shadow-[2px_2px_0_#203328] hover:bg-brand cursor-pointer"
+              className="btn-secondary hidden px-2.5 md:inline-flex"
             >
               Chọn bé
             </button>
@@ -393,13 +397,10 @@ export function Navbar() {
             data-testid="mobile-search-link"
             aria-label="Tìm phim"
             onClick={() => setOpen(false)}
-            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 rounded-lg border border-surface-border bg-surface px-2.5 text-xs font-semibold text-ink hover:bg-surface-elevated"
+            className="icon-button"
           >
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <circle cx="11" cy="11" r="7" />
-              <path d="m20 20-3.5-3.5" />
-            </svg>
-            <span className="hidden sm:max-md:inline">Tìm</span>
+            <Search size={18} aria-hidden="true" />
+            <span className="hidden sm:max-lg:inline">Tìm</span>
           </Link>
 
           <button
@@ -407,9 +408,10 @@ export function Navbar() {
             data-testid="mobile-cinebot-launcher"
             aria-label="Mở trợ lý tìm phim CineBot"
             onClick={openChat}
-            className="min-h-[44px] min-w-[44px] rounded-lg border-2 border-ink bg-[#f2d18c] px-2.5 text-xs font-bold text-ink shadow-[2px_2px_0_#203328] hover:bg-[#f7dfa8] cursor-pointer"
+            className="icon-button nav-cinebot min-h-[44px]"
           >
-            Hỏi phim
+            <MessageCircle size={18} aria-hidden="true" />
+            <span className="hidden sm:inline">CineBot</span>
           </button>
 
           {isAuthenticated ? (
@@ -420,7 +422,7 @@ export function Navbar() {
               aria-expanded={open}
               aria-controls={open ? 'mobile-navigation' : undefined}
               onClick={() => setOpen((prev) => !prev)}
-              className="grid h-11 w-11 min-h-[44px] min-w-[44px] place-items-center rounded-lg border border-ink/40 bg-brand text-xs font-bold text-ink shadow-sm cursor-pointer"
+              className="icon-button bg-mint font-bold"
             >
               {kidMode && activeProfile ? (
                 <ChildAvatarBadge avatarKey={activeProfile.avatarKey} size="sm" />
@@ -431,10 +433,12 @@ export function Navbar() {
           ) : (
             <button
               type="button"
+              aria-label="Đăng nhập"
               onClick={() => openAuthModal('login')}
-              className="min-h-[44px] rounded-lg border border-ink bg-brand px-2 sm:px-3 py-1.5 text-xs font-bold text-ink hover:bg-brand-hover active:bg-brand-active cursor-pointer shadow-sm"
+              className="nav-login px-2.5 sm:px-3"
             >
-              Đăng nhập
+              <LogIn size={18} className="min-[375px]:hidden" aria-hidden="true" />
+              <span className="hidden min-[375px]:inline">Đăng nhập</span>
             </button>
           )}
 
@@ -446,9 +450,9 @@ export function Navbar() {
             aria-controls={open ? 'mobile-navigation' : undefined}
             onKeyDown={(event) => { if (event.key === 'Escape') setOpen(false); }}
             onClick={() => setOpen((prev) => !prev)}
-            className="min-h-[44px] min-w-[44px] rounded-lg border border-surface-border bg-surface px-2 sm:px-3 text-xs font-semibold text-ink hover:bg-surface-elevated cursor-pointer"
+            className="icon-button"
           >
-            {open ? 'Đóng' : 'Danh mục'}
+            {open ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
           </button>
         </div>
       </nav>
@@ -460,7 +464,7 @@ export function Navbar() {
             setOpen(false);
             mobileTriggerRef.current?.focus();
           }
-        }} className="motion-accordion-open border-b-2 border-ink bg-paper-white px-5 py-5 lg:hidden">
+        }} className="mobile-navigation motion-accordion-open lg:hidden">
           <div className="flex flex-col gap-2">
             {isAuthenticated && user && (
               <div className="mb-2 flex items-center justify-between gap-3 rounded-xl border border-surface-border bg-surface p-3">
@@ -642,7 +646,7 @@ export function Navbar() {
       {isAuthenticated && kidMode && (
         <div
           data-testid="kid-mode-banner"
-          className="border-b border-ink/20 bg-[#f5e4bf] sm:sticky sm:top-[68px] sm:z-[35]"
+          className="border-b border-ink/20 bg-honey/50 sm:sticky sm:top-[var(--header-height)] sm:z-[35]"
         >
           <div className="page-shell flex flex-wrap items-center justify-between gap-2 py-1.5 sm:py-2">
             <div className="flex min-w-0 items-center gap-2">

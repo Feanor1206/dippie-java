@@ -140,7 +140,7 @@ function PlaybackReports({ token }: { token: string }) {
             <Flag size={14} aria-hidden="true" />
             <span>Quản trị nội dung</span>
           </div>
-          <h1 className="mt-1 text-2xl font-extrabold text-ink sm:text-3xl">
+          <h1 className="page-title mt-1">
             Báo lỗi video
           </h1>
           <p className="mt-1 text-sm text-muted">
@@ -361,7 +361,7 @@ export default function AdminReportsPage() {
       )}
       {status === 'guest' && (
         <div className="mx-auto max-w-lg rounded-xl border border-surface-border bg-paper-white p-8 text-center">
-          <h1 className="text-xl font-bold text-ink">Quản lý báo lỗi video</h1>
+          <h1 className="page-title">Quản lý báo lỗi video</h1>
           <p className="mt-2 text-sm text-muted">Đăng nhập bằng tài khoản quản trị để xem và xử lý báo lỗi.</p>
           <button type="button" data-testid="admin-sign-in" className="btn-primary mt-5 text-xs" onClick={() => openAuthModal('login')}>
             Đăng nhập

@@ -114,8 +114,8 @@ export function SiteDialog({
     tone === 'danger'
       ? 'bg-red-50/90 border-red-800/25'
       : tone === 'warning'
-      ? 'bg-[#f2d18c]/35 border-ink/25'
-      : 'bg-surface-muted border-ink/20';
+      ? 'bg-honey/40 border-ink/25'
+      : 'bg-mint border-ink/20';
 
   const sizeClass =
     size === 'sm'
@@ -163,7 +163,7 @@ export function SiteDialog({
         event.preventDefault();
         if (!busy) onClose();
       }}
-      className={`motion-dialog-enter m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] ${sizeClass} overflow-hidden rounded-xl border-2 border-ink bg-paper-white p-0 text-ink shadow-brand-lg backdrop:bg-ink/60`}
+      className={`motion-dialog-enter m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] ${sizeClass} overflow-hidden rounded-xl border border-ink bg-paper-white p-0 text-ink shadow-brand-lg backdrop:bg-ink/60`}
     >
       <div className="flex max-h-[calc(100dvh-2rem)] flex-col">
         <div className={`flex shrink-0 items-start justify-between gap-3 border-b px-5 py-4 sm:px-6 ${headerToneClass}`}>

@@ -18,10 +18,9 @@ export function ForgotPasswordPage() {
     <main id="main-content" tabIndex={-1} className="page-shell flex min-h-[72vh] items-center justify-center py-8 sm:py-12">
       <section
         aria-labelledby="forgot-page-title"
-        className="w-full max-w-md rounded-2xl border-2 border-ink bg-paper-white p-6 shadow-brand-lg sm:p-8"
+        className="account-header w-full max-w-lg shadow-brand"
       >
-        <span className="comic-label">Hỗ trợ tài khoản</span>
-        <h1 id="forgot-page-title" className="mt-3 text-2xl font-bold text-ink sm:text-3xl">
+        <h1 id="forgot-page-title" className="page-title">
           Quên mật khẩu
         </h1>
         <div className="mt-4">
@@ -117,10 +116,9 @@ export default function ResetPasswordPage() {
     <main id="main-content" tabIndex={-1} className="page-shell flex min-h-[72vh] items-center justify-center py-8 sm:py-12">
       <section
         aria-labelledby="reset-password-title"
-        className="w-full max-w-md rounded-2xl border-2 border-ink bg-paper-white p-6 shadow-brand-lg sm:p-8"
+        className="account-header w-full max-w-lg shadow-brand"
       >
-        <span className="comic-label">Bảo mật tài khoản</span>
-        <h1 id="reset-password-title" className="mt-3 text-2xl font-bold text-ink sm:text-3xl">
+        <h1 id="reset-password-title" className="page-title">
           Đặt lại mật khẩu
         </h1>
 
@@ -182,7 +180,7 @@ export default function ResetPasswordPage() {
         ) : (
           <form onSubmit={handleSubmit} className="mt-4 space-y-4" noValidate>
             <p className="text-xs leading-relaxed text-muted">
-              Đặt mật khẩu mới cho tài khoản Dippie của bạn, rồi đăng nhập lại bằng mật khẩu này.
+              Đặt mật khẩu mới cho tài khoản Dieppie của bạn, rồi đăng nhập lại bằng mật khẩu này.
             </p>
 
             {error && (

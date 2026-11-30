@@ -47,6 +47,24 @@ function nodes(node, predicate) {
   return [...(predicate(node) ? [node] : []), ...nodes(node.props?.children, predicate)];
 }
 
+test('Brand illustrations use the official SVG with its display dimensions and retain their fallback', () => {
+  const modulePath = '../components/ui/Brand.tsx';
+  const fallback = { type: 'span', props: { children: 'Dieppie' } };
+  const render = renderComponent(modulePath, 'MascotIllustration', {});
+  const props = { slot: 'wordmark', alt: 'Dieppie', fallback };
+  const tree = render(props);
+  assert.equal(tree.type, 'img');
+  assert.match(tree.props.src, /^\/assets\/dieppie\/brand\/logo-wordmark\.svg\?v=[a-f0-9]+$/);
+  assert.equal(tree.props.width, 340);
+  assert.equal(tree.props.height, 110);
+  assert.equal(tree.props.alt, 'Dieppie');
+  tree.props.onError();
+  assert.equal(render(props), fallback);
+  const hero = render({ slot: 'home' });
+  assert.equal(hero.props.width, 1200);
+  assert.equal(hero.props.height, 400);
+});
+
 test('Authenticated mobile navigation offers logout and closes after use', () => {
   let logouts = 0;
   const render = renderComponent('../components/layout/Navbar.tsx', 'Navbar', {
@@ -102,7 +120,7 @@ test('YouTube destination only becomes an external link after opening the parent
   assert.equal(nodes(tree, (node) => node.type === 'a').length, 0);
   nodes(tree, (node) => node.type === 'button')[0].props.onClick();
   tree = render({ url, children: 'Mở trên YouTube' });
-  assert.match(JSON.stringify(tree), /Bạn sắp rời Dippie để xem trên YouTube/);
+  assert.match(JSON.stringify(tree), /Bạn sắp rời Dieppie để xem trên YouTube/);
   const link = nodes(tree, (node) => node.type === 'a')[0];
   assert.equal(link.props.href, url);
   assert.equal(link.props.rel, 'noopener noreferrer');

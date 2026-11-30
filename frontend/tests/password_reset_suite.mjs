@@ -294,7 +294,7 @@ test('S8 PasswordResetRequestForm submits email, shows neutral confirmation, and
   tree = h.render((m) => m.PasswordResetRequestForm({ inputId: 'reset-email', onBackToLogin() {} }));
   const sent = findNodes(tree, (n) => n.props?.['data-testid'] === 'password-reset-request-sent')[0];
   assert.ok(sent);
-  assert.match(JSON.stringify(sent), /Nếu email này đã đăng ký Dippie, Dippie vừa gửi liên kết đặt lại mật khẩu/);
+  assert.match(JSON.stringify(sent), /Nếu email này đã đăng ký Dieppie, Dieppie vừa gửi liên kết đặt lại mật khẩu/);
 });
 
 test('S8 ResetPasswordPage handles missing token, show/hide toggles, strength hints, success -> login, and expired token', async () => {

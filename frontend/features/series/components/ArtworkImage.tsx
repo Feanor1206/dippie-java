@@ -95,3 +95,16 @@ export function ArtworkImage({
     </div>
   );
 }
+
+export function MovieCardSkeleton({ poster = false, className = '' }: { poster?: boolean; className?: string }) {
+  return (
+    <div aria-hidden="true" className={`series-skeleton-card overflow-hidden animate-pulse ${className}`}>
+      <div className={`w-full bg-surface-elevated ${poster ? 'aspect-[4/5]' : 'aspect-video'}`} />
+      <div className="space-y-2.5 p-4">
+        <div className="h-5 w-3/4 rounded bg-surface-elevated" />
+        <div className="h-3.5 w-1/2 rounded bg-surface-elevated" />
+        <div className="h-3.5 w-2/3 rounded bg-surface-elevated" />
+      </div>
+    </div>
+  );
+}

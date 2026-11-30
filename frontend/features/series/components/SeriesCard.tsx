@@ -36,28 +36,18 @@ export function SeriesCard({ card, headingLevel = 'h3', className = '', isVip = 
       data-testid="series-card"
       data-series-id={card.id}
       data-reveal-item=""
-      className={`series-card group relative overflow-hidden ${className}`}
+      className={`movie-card series-card group ${className}`}
     >
       {isVip && (
         <div className="absolute top-2 left-2 z-20">
           <VipBadge data-testid={`series-card-vip-${card.id}`} />
         </div>
       )}
-      <div className="absolute top-2 right-2 z-20">
-        <QuickSaveButtons
-          itemId={card.id}
-          title={card.title}
-          poster={artwork.primary || ''}
-          variant="overlay"
-          testIdPrefix={`series-card-${card.id}`}
-        />
-      </div>
-
-      <Link to={`/series/${encodeURIComponent(card.id)}`} className="flex flex-1 flex-col focus-visible:outline-none">
+      <Link to={`/series/${encodeURIComponent(card.id)}`} className="flex flex-1 flex-col">
         <ArtworkImage
           src={primaryThumb}
           fallbackSrc={fallbackThumb}
-          alt={card.title}
+          alt=""
           title={card.title}
           seed={card.id}
           imgClassName="transition-transform duration-300 group-hover:scale-105 group-focus-visible:scale-105"
@@ -71,8 +61,8 @@ export function SeriesCard({ card, headingLevel = 'h3', className = '', isVip = 
           </span>
         </ArtworkImage>
 
-        <div className="series-card-body">
-          <Heading className="line-clamp-2 font-display text-lg font-bold leading-snug text-ink">
+        <div className="movie-card-body">
+          <Heading className="movie-card-title">
             {card.title}
           </Heading>
 
@@ -112,6 +102,15 @@ export function SeriesCard({ card, headingLevel = 'h3', className = '', isVip = 
           </div>
         </div>
       </Link>
+      <div className="movie-card-actions">
+        <QuickSaveButtons
+          itemId={card.id}
+          title={card.title}
+          poster={artwork.primary || ''}
+          variant="overlay"
+          testIdPrefix={`series-card-${card.id}`}
+        />
+      </div>
     </article>
   );
 }

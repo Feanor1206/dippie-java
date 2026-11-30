@@ -487,7 +487,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       return {
         success: false,
-        message: 'Không kết nối được với Dippie. Bạn kiểm tra lại mạng rồi thử lại nhé.',
+        message: 'Không kết nối được với Dieppie. Bạn kiểm tra lại mạng rồi thử lại nhé.',
       };
     } finally {
       if (timeoutId) {
@@ -615,7 +615,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       return {
         success: false,
-        message: 'Không kết nối được với Dippie. Bạn kiểm tra lại mạng rồi thử lại nhé.',
+        message: 'Không kết nối được với Dieppie. Bạn kiểm tra lại mạng rồi thử lại nhé.',
       };
     } finally {
       if (timeoutId) {
@@ -655,7 +655,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const finishAccountDeletion = useCallback((deletedToken: string) => {
     if (activeToken.current === deletedToken && (getStoredAuthToken() ?? deletedToken) === deletedToken) {
-      endSession('Đã xóa tài khoản Dippie.', 'success');
+      endSession('Đã xóa tài khoản Dieppie.', 'success');
     }
   }, [endSession]);
 

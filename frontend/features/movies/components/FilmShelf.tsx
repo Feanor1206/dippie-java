@@ -1,4 +1,5 @@
 import { YouTubeLink } from '@/components/ui/YouTubeLink';
+import { BrandLoading, MascotIllustration } from '@/components/ui/Brand';
 import { useOptionalAuth } from '@/lib/context/AuthContext';
 import { Link } from 'react-router';
 import {
@@ -12,7 +13,7 @@ import {
 } from '@/lib/labels';
 import { buildMediaItemHref } from '@/lib/services/mediaRouting';
 import { isMediaExternalOnly, resolveExternalYoutubeWatchUrl } from '@/lib/services/playbackSource';
-import { ArtworkImage } from '@/features/series/components/ArtworkImage';
+import { ArtworkImage, MovieCardSkeleton } from '@/features/series/components/ArtworkImage';
 import { QuickSaveButtons } from '@/features/library/components/LibraryControls';
 import type { Movie } from '@/types/movie';
 
@@ -90,29 +91,19 @@ export function FilmGrid({
           : null;
 
         return (
-          <article key={movie.id} data-reveal-item="" className="film-tile group relative overflow-hidden">
-            <div className="absolute top-2 right-2 z-20">
-              <QuickSaveButtons
-                itemId={movie.id}
-                title={title}
-                poster={primaryArt || ''}
-                variant="overlay"
-                testIdPrefix={`film-card-${movie.id}`}
-              />
-            </div>
-
+          <article key={movie.id} data-reveal-item="" className="movie-card film-tile group">
             <Link
               to={buildMediaItemHref(movie)}
               data-testid={search ? 'search-result-card' : 'film-card'}
               data-movie-id={movie.id}
               data-result-id={search ? movie.id : undefined}
               data-result-type={search ? type : undefined}
-              className="flex flex-1 flex-col focus-visible:outline-none"
+              className="flex flex-1 flex-col"
             >
               <ArtworkImage
                 src={primaryArt}
                 fallbackSrc={fallbackArt}
-                alt={seriesTitle ? `${seriesTitle}: ${title}` : title}
+                alt=""
                 title={seriesTitle || title}
                 seed={movie.series_id || movie.seriesId || movie.id}
                 imgClassName="transition-transform duration-300 group-hover:scale-105"
@@ -120,13 +111,13 @@ export function FilmGrid({
                 {label && <span className="film-art-badge film-label">{label}</span>}
               </ArtworkImage>
 
-              <div className="film-tile-body">
+              <div className="movie-card-body">
                 {showSeriesContext && (
                   <span className="film-series-context truncate" data-testid="film-series-title">
                     {seriesTitle}
                   </span>
                 )}
-                <Title>{title}</Title>
+                <Title className="movie-card-title">{title}</Title>
                 {ageBadge && (
                   <span
                     data-testid="series-card-age-badge"
@@ -148,7 +139,7 @@ export function FilmGrid({
                     data-testid="film-playable-badge"
                     className="inline-flex items-center rounded border border-ink/25 bg-mint/55 px-2 py-0.5 text-[0.6875rem] font-semibold text-ink"
                   >
-                    Phát ngay trên Dippie
+                    Phát ngay trên Dieppie
                   </span>
                 )}
                 {ratingSummary.hasRating && (
@@ -171,6 +162,16 @@ export function FilmGrid({
                 </span>
               </div>
             </Link>
+
+            <div className="movie-card-actions">
+              <QuickSaveButtons
+                itemId={movie.id}
+                title={title}
+                poster={primaryArt || ''}
+                variant="overlay"
+                testIdPrefix={`film-card-${movie.id}`}
+              />
+            </div>
 
             {externalOnly && !isKidMode && externalYoutubeUrl && (
               <div className="border-t border-surface-border px-4 py-1.5">
@@ -228,18 +229,11 @@ export function FilmShelf({
       </div>
       {controls && <div className="mb-4">{controls}</div>}
       {loading ? (
-        <div role="status" className="film-grid" aria-label="Đang tải gợi ý">
-          <span className="sr-only">Đang tải gợi ý…</span>
-          {Array.from({ length: 3 }).map((_, index) => (
-            <div key={index} className="series-skeleton-card overflow-hidden animate-pulse">
-              <div className="aspect-video w-full bg-surface-elevated" />
-              <div className="space-y-2.5 p-4">
-                <div className="h-5 w-3/4 rounded bg-surface-elevated" />
-                <div className="h-3.5 w-1/2 rounded bg-surface-elevated" />
-                <div className="h-3.5 w-2/3 rounded bg-surface-elevated" />
-              </div>
-            </div>
-          ))}
+        <div className="loading-shelf">
+          <BrandLoading>Đang tải gợi ý…</BrandLoading>
+          <div className="film-grid">
+            {Array.from({ length: 3 }, (_, index) => <MovieCardSkeleton key={index} />)}
+          </div>
         </div>
       ) : onRetry ? (
         <div className="shelf-message" role="alert">
@@ -251,10 +245,11 @@ export function FilmShelf({
       ) : movies.length ? (
         <FilmGrid movies={movies} />
       ) : (
-        <div className="shelf-message" data-testid="film-shelf-empty">
-          <span>{emptyMessage || 'Chưa có phim nào ở mục này.'}</span>
+        <div className="state-panel" data-testid="film-shelf-empty">
+          <MascotIllustration slot="search" className="state-illustration" loading="lazy" />
+          <p className="mt-2 text-muted">{emptyMessage || 'Chưa có phim nào ở mục này.'}</p>
           {onResetEmpty && (
-            <button type="button" className="btn-secondary" onClick={onResetEmpty}>
+            <button type="button" className="btn-secondary mt-4" onClick={onResetEmpty}>
               Xem tất cả gợi ý
             </button>
           )}

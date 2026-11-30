@@ -66,7 +66,7 @@ class ScopedJobError {
 
 const INTERVAL_THROTTLE_MS = 14_000;
 const CONFLICT_RETRY_FAILED_MESSAGE =
-  'Bạn vừa xem tập này ở cửa sổ khác. Dippie đã giữ mốc mới nhất.';
+  'Bạn vừa xem tập này ở cửa sổ khác. Dieppie đã giữ mốc mới nhất.';
 
 function getErrorInfo(err: unknown): { status?: number; isCanceled: boolean; message?: string } {
   if (!err || typeof err !== 'object') return { isCanceled: false };

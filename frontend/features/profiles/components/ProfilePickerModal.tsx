@@ -214,16 +214,16 @@ export function ProfilePickerModal() {
           requestAdultAccess();
         }
       }}
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-ink/75 p-4 backdrop-blur-sm animate-fade-in"
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-ink/75 p-4 animate-fade-in"
     >
-      <div className="motion-dialog-enter relative max-h-[calc(100dvh-2rem)] w-full max-w-2xl overflow-y-auto rounded-2xl border-2 border-ink bg-paper-white p-6 shadow-brand-lg sm:p-8">
+      <div className="comic-panel motion-dialog-enter relative max-h-[calc(100dvh-2rem)] w-full max-w-2xl overflow-y-auto p-5 sm:p-8">
         <div className="flex items-start justify-between gap-3">
           <div>
             <span className="motion-chip-pop inline-flex rounded-full border border-ink/30 bg-mint/70 px-2.5 py-0.5 text-[0.6875rem] font-bold text-ink">
               Chọn hồ sơ xem phim
             </span>
             <h2 id="profile-picker-title" className="mt-2 font-display text-2xl font-bold text-ink">
-              Ai đang xem Dippie?
+              Ai đang xem Dieppie?
             </h2>
             <p className="mt-1 text-sm text-muted">
               Chọn hồ sơ của bé để mở ngay, hoặc nhập mã PIN phụ huynh để vào tài khoản chính.

@@ -1,20 +1,20 @@
 const EXACT_ROUTE_TITLES: Record<string, string> = {
-  '/': 'Dippie · Phim hoạt hình',
-  '/series': 'Phim bộ · Dippie',
-  '/search': 'Kho phim · Dippie',
-  '/profile': 'Thư viện · Dippie',
-  '/gia-dinh': 'Gia đình · Dippie',
-  '/dieu-khoan': 'Điều khoản sử dụng · Dippie',
-  '/quyen-rieng-tu': 'Chính sách quyền riêng tư · Dippie',
-  '/dat-lai-mat-khau': 'Đặt lại mật khẩu · Dippie',
-  '/quen-mat-khau': 'Quên mật khẩu · Dippie',
-  '/lich-su': 'Lịch sử xem · Dippie',
-  '/admin/reports': 'Báo lỗi video · Dippie',
-  '/account': 'Cài đặt tài khoản · Dippie',
-  '/admin/import': 'Nhập dữ liệu · Dippie',
-  '/admin/users': 'Quản lý người dùng · Dippie',
-  '/admin/stats': 'Thống kê · Dippie',
-  '/admin/audit': 'Nhật ký hệ thống · Dippie',
+  '/': 'Dieppie · Phim hoạt hình',
+  '/series': 'Phim bộ · Dieppie',
+  '/search': 'Kho phim · Dieppie',
+  '/profile': 'Thư viện · Dieppie',
+  '/gia-dinh': 'Gia đình · Dieppie',
+  '/dieu-khoan': 'Điều khoản sử dụng · Dieppie',
+  '/quyen-rieng-tu': 'Chính sách quyền riêng tư · Dieppie',
+  '/dat-lai-mat-khau': 'Đặt lại mật khẩu · Dieppie',
+  '/quen-mat-khau': 'Quên mật khẩu · Dieppie',
+  '/lich-su': 'Lịch sử xem · Dieppie',
+  '/admin/reports': 'Báo lỗi video · Dieppie',
+  '/account': 'Cài đặt tài khoản · Dieppie',
+  '/admin/import': 'Nhập dữ liệu · Dieppie',
+  '/admin/users': 'Quản lý người dùng · Dieppie',
+  '/admin/stats': 'Thống kê · Dieppie',
+  '/admin/audit': 'Nhật ký hệ thống · Dieppie',
 };
 
 export function resolveRouteTitle(pathname: string): string {
@@ -23,10 +23,10 @@ export function resolveRouteTitle(pathname: string): string {
     return EXACT_ROUTE_TITLES[normalized];
   }
   if (normalized.startsWith('/series/')) {
-    return 'Xem phim bộ · Dippie';
+    return 'Xem phim bộ · Dieppie';
   }
   if (normalized.startsWith('/movies/')) {
-    return 'Chi tiết phim · Dippie';
+    return 'Chi tiết phim · Dieppie';
   }
-  return 'Không tìm thấy trang · Dippie';
+  return 'Không tìm thấy trang · Dieppie';
 }

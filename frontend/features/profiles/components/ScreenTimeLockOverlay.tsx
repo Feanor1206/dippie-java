@@ -183,8 +183,8 @@ export function ScreenTimeLockOverlay({
             >
               <p data-testid="time-up-saved-progress" className="font-bold text-ink">
                 {savedProgressLabel
-                  ? `Dippie đã lưu chỗ bé đang xem dở (${savedProgressLabel}) rồi.`
-                  : 'Dippie đã lưu lại tập phim bé đang xem dở rồi.'}
+                  ? `Dieppie đã lưu chỗ bé đang xem dở (${savedProgressLabel}) rồi.`
+                  : 'Dieppie đã lưu lại tập phim bé đang xem dở rồi.'}
               </p>
               <p data-testid="time-up-next-available" className="mt-0.5 text-muted">
                 Ngày mai giờ xem mới sẽ mở lại để bé xem tiếp nhé!

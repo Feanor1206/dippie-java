@@ -77,6 +77,8 @@ export function createInternalResolver(baseContext, customRequire) {
 }
 
 const SHARED_MODULES = {
+  '@/components/ui/Brand': 'components/ui/Brand.tsx',
+  '@/lib/dieppieAssets': 'lib/dieppieAssets.ts',
   '@/lib/services/apiRequest': 'lib/services/apiRequest.ts',
   '@/lib/services/sessionStorage': 'lib/services/sessionStorage.ts',
   '@/lib/safeUrl': 'lib/safeUrl.ts',

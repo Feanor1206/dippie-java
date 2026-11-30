@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
+import { BrandLoading, MascotIllustration } from '@/components/ui/Brand';
 import { MovieDetail } from '@/features/movies/components/MovieDetail';
 import { browseCatalog, getCatalogMovieById } from '@/lib/services/catalogService';
 import { RATING_CHANGED_EVENT } from '@/lib/context/WatchlistContext';
@@ -91,18 +92,18 @@ export default function MovieDetailPage() {
   useEffect(() => {
     if (typeof document === 'undefined') return;
     if (loadedMovie?.title) {
-      document.title = `${cleanMediaTitle(loadedMovie.title)} · Dippie`;
+      document.title = `${cleanMediaTitle(loadedMovie.title)} · Dieppie`;
     } else if (state.status === 'not_found') {
-      document.title = 'Không tìm thấy phim · Dippie';
+      document.title = 'Không tìm thấy phim · Dieppie';
     }
   }, [loadedMovie?.title, state.status]);
 
   if (state.status === 'loading') {
     return (
       <main id="main-content" tabIndex={-1} className="min-h-screen bg-background">
-        <div role="status" className="page-shell py-8 sm:py-12 animate-pulse">
-          <span className="sr-only">Đang tải thông tin phim…</span>
-          <div className="grid gap-8 rounded-2xl border border-surface-border/40 bg-paper-white p-6 sm:grid-cols-[240px_1fr] sm:p-8">
+        <div className="page-shell loading-shelf py-8 sm:py-12">
+          <BrandLoading>Đang tải thông tin phim…</BrandLoading>
+          <div className="grid gap-8 animate-pulse rounded-2xl border border-surface-border/40 bg-paper-white p-6 sm:grid-cols-[240px_1fr] sm:p-8">
             <div className="aspect-[2/3] w-full rounded-xl bg-surface-elevated" />
             <div className="space-y-4">
               <div className="h-4 w-28 rounded bg-surface-elevated" />
@@ -131,11 +132,12 @@ export default function MovieDetailPage() {
           <div className="grid h-12 w-12 place-items-center rounded-full mx-auto border border-surface-border bg-surface-elevated text-ink font-bold">
             {isNotFound ? '404' : 'Lỗi'}
           </div>
+          {isNotFound && <MascotIllustration slot="notFound" className="state-illustration mx-auto mb-3" />}
           <h1 className="text-xl font-bold text-ink">
             {isNotFound ? 'Không tìm thấy phim này' : 'Chưa kết nối được máy chủ'}
           </h1>
           <p className="text-sm text-muted">
-            {isNotFound ? `Phim "${canonicalId}" không có trong kho phim Dippie.` : state.message}
+            {isNotFound ? `Phim "${canonicalId}" không có trong kho phim Dieppie.` : state.message}
           </p>
           <div className="pt-2 flex flex-wrap justify-center gap-3">
             {isNotFound ? (

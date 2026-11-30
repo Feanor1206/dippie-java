@@ -56,7 +56,7 @@ export function ForgotParentPinForm({
       <div>
         <h3 className="text-base font-bold text-ink">Đặt lại mã PIN phụ huynh</h3>
         <p className="mt-1 text-sm leading-relaxed text-muted">
-          Nhập mật khẩu đăng nhập Dippie của ba mẹ và chọn mã PIN mới. Xong là vào thẳng tài khoản chính.
+          Nhập mật khẩu đăng nhập Dieppie của ba mẹ và chọn mã PIN mới. Xong là vào thẳng tài khoản chính.
         </p>
       </div>
       <div>

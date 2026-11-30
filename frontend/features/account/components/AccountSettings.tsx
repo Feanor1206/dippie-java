@@ -1,6 +1,7 @@
 import { DeleteAccountSection } from './DeleteAccountSection';
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
+import { BrandLoading } from '@/components/ui/Brand';
 import { AlertCircle, CheckCircle2, KeyRound, RefreshCw, User } from 'lucide-react';
 import { useAuth } from '@/lib/context/AuthContext';
 import * as motion from '@/lib/motion';
@@ -193,12 +194,8 @@ export function AccountSettings() {
       )}
 
       {isLoading ? (
-        <div
-          role="status"
-          aria-live="polite"
-          className="mx-auto max-w-4xl space-y-6"
-        >
-          <p className="sr-only">Đang kiểm tra tài khoản…</p>
+        <div className="loading-shelf mx-auto max-w-4xl space-y-6">
+          <BrandLoading>Đang kiểm tra tài khoản…</BrandLoading>
           <div className="rounded-xl border border-surface-border bg-surface p-6 sm:p-8 animate-pulse">
             <div className="flex items-center gap-4">
               <div className="h-12 w-12 rounded-md bg-surface-elevated" />
@@ -216,7 +213,7 @@ export function AccountSettings() {
       ) : !isAuthenticated || !user || !token ? (
         <section
           aria-labelledby="account-guest-heading"
-          className="mx-auto max-w-2xl rounded-xl border border-surface-border bg-surface p-6 sm:p-8"
+          className="account-header mx-auto max-w-2xl"
         >
           <div className="flex items-center gap-4">
             <div className="grid h-12 w-12 shrink-0 place-items-center rounded-md bg-brand text-base font-bold text-zinc-950 shadow-brand-sm">
@@ -226,14 +223,14 @@ export function AccountSettings() {
               <span className="text-xs font-bold text-brand-dark">
                 Chế độ khách
               </span>
-              <h1 id="account-guest-heading" className="mt-0.5 text-xl sm:text-2xl font-bold text-ink">
+              <h1 id="account-guest-heading" className="page-title mt-1">
                 Cài đặt tài khoản
               </h1>
             </div>
           </div>
 
           <p className="mt-5 text-sm text-muted leading-relaxed">
-            Đăng nhập để đổi tên, email hoặc mật khẩu tài khoản Dippie của bạn.
+            Đăng nhập để đổi tên, email hoặc mật khẩu tài khoản Dieppie của bạn.
           </p>
 
           <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -258,13 +255,13 @@ export function AccountSettings() {
         <section
           data-testid="account-kid-mode-blocked"
           aria-labelledby="account-kid-mode-heading"
-          className="mx-auto max-w-2xl rounded-xl border-2 border-ink bg-paper-white p-6 shadow-brand sm:p-8"
+          className="account-header mx-auto max-w-2xl"
         >
           <div className="flex items-center gap-4">
             <ChildAvatarBadge avatarKey={activeProfile?.avatarKey} size="md" />
             <div>
               <span className="text-xs font-bold text-brand-dark">Hồ sơ trẻ em</span>
-              <h1 id="account-kid-mode-heading" className="mt-0.5 text-xl sm:text-2xl font-bold text-ink">
+              <h1 id="account-kid-mode-heading" className="page-title mt-1">
                 Cài đặt tài khoản đang được khóa
               </h1>
             </div>
@@ -291,7 +288,7 @@ export function AccountSettings() {
         </section>
       ) : (
         <div className="mx-auto max-w-4xl space-y-8">
-          <div data-reveal-section="" className="rounded-xl border border-surface-border bg-surface p-6 sm:p-8">
+          <header data-reveal-section="" className="account-header">
             <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-center gap-4">
                 <div className="grid h-12 w-12 shrink-0 place-items-center rounded-md bg-brand text-base font-bold text-zinc-950 shadow-brand-sm">
@@ -300,12 +297,12 @@ export function AccountSettings() {
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-xs font-bold text-brand-dark">
-                      Tài khoản Dippie
+                      Tài khoản Dieppie
                     </span>
                     <span className="text-muted" aria-hidden="true">•</span>
                     <span className="text-xs text-muted truncate">@{user.username}</span>
                   </div>
-                  <h1 className="mt-0.5 text-xl sm:text-2xl font-bold text-ink">
+                  <h1 className="page-title mt-1">
                     Cài đặt tài khoản
                   </h1>
                 </div>
@@ -320,7 +317,7 @@ export function AccountSettings() {
                 </Link>
               </div>
             </div>
-          </div>
+          </header>
 
           <section
             data-reveal-section=""

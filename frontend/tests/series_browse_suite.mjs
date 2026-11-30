@@ -680,7 +680,7 @@ test('ContinueWatching renders thumbnail, series title, episode tag, progress ba
   assert.ok(text.includes('1:00'));
 });
 
-test('SeriesDetailBanner renders backdrop overlay, genres, counts, and falls back without card', () => {
+test('SeriesDetailBanner renders artwork, genres, counts, and falls back without card', () => {
   const h = makeReactHarness();
   const mod = loadTsModule('../features/series/components/SeriesDetailBanner.tsx', {
     require: (name) => {
@@ -885,7 +885,6 @@ test('R2: null and zero years never render "null", "0", or empty separators acro
   assert.doesNotMatch(zeroMovieCardText, /\b0\b|\bnull\b|·/);
 
   const pageSource = fs.readFileSync(new URL('../app/series/page.tsx', import.meta.url), 'utf8');
-  assert.ok(pageSource.includes('lọc theo thể loại hoặc xếp theo tên, năm và số tập.'));
   assert.equal(pageSource.includes('theo thể loại, năm phát hành và số tập.'), false);
 });
 

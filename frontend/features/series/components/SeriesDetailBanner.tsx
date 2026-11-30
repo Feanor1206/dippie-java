@@ -48,8 +48,9 @@ export function SeriesDetailBanner({
     setStage(0);
   }, [artwork.primary, artwork.fallback]);
 
-  const activeBackdrop = stage === 0 ? artwork.primary : stage === 1 ? artwork.fallback : null;
-  const hasBackdrop = Boolean(activeBackdrop);
+  const primary = safeImageUrl(artwork.primary);
+  const fallback = safeImageUrl(artwork.fallback);
+  const activeBackdrop = stage === 0 ? primary || fallback : stage === 1 ? fallback : null;
   const years = formatYearRange(
     card?.releaseYearStart ?? series.releaseYearStart,
     card?.releaseYearEnd ?? series.releaseYearEnd
@@ -69,37 +70,14 @@ export function SeriesDetailBanner({
     <header
       data-testid="series-detail-banner"
       data-reveal-section=""
-      className={`series-detail-banner mb-6 ${hasBackdrop ? 'series-detail-banner--art' : 'series-detail-banner--plain'}`}
+      className={`series-detail-banner ${activeBackdrop ? 'series-detail-banner--art' : ''}`}
     >
-      {activeBackdrop && (
-        <>
-          <img
-            src={safeImageUrl(activeBackdrop)}
-            alt=""
-            aria-hidden="true"
-            loading="lazy"
-            decoding="async"
-            referrerPolicy="no-referrer"
-            onError={() => setStage((prev) => (prev === 0 && artwork.fallback ? 1 : 2))}
-            className="series-detail-banner-img"
-          />
-          <div className="series-detail-banner-scrim" aria-hidden="true" />
-        </>
-      )}
-
-      <div className="relative z-10 p-5 sm:p-7">
-        <nav
-          aria-label="Đường dẫn"
-          className={`flex flex-wrap items-center gap-2 text-xs font-semibold ${
-            hasBackdrop ? 'text-[#dce8d4]' : 'text-muted'
-          }`}
-        >
+      <div className="min-w-0 px-4 pb-4 sm:px-6 sm:pb-5">
+        <nav aria-label="Đường dẫn" className="flex flex-wrap items-center gap-x-2 text-xs font-semibold text-muted">
           <Link
             to="/series"
             data-testid="series-breadcrumb-link"
-            className={`inline-flex min-h-[44px] min-w-[44px] items-center underline-offset-4 hover:underline ${
-              hasBackdrop ? 'hover:text-white' : 'hover:text-ink'
-            }`}
+            className="inline-flex min-h-[44px] min-w-[44px] items-center text-brand-dark underline-offset-4 hover:underline"
           >
             Phim bộ
           </Link>
@@ -109,52 +87,25 @@ export function SeriesDetailBanner({
           </span>
         </nav>
 
-        <div className="mt-3 flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className={`break-words text-2xl font-bold leading-tight sm:text-4xl ${hasBackdrop ? 'text-[#fffdf6]' : 'text-ink'}`}>
-                {series.title}
-              </h1>
+              <h1 className="page-title">{series.title}</h1>
               {isVipSeries && <VipBadge data-testid="series-banner-vip-badge" />}
             </div>
 
-            <div
-              className={`mt-2.5 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-sm font-medium ${
-                hasBackdrop ? 'text-[#e6eedf]' : 'text-muted'
-              }`}
-            >
+            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-medium text-muted">
               {years && (
-                <span
-                  data-testid="series-banner-years"
-                  className={
-                    hasBackdrop
-                      ? 'rounded bg-[#18241e]/60 px-2 py-0.5 text-xs font-semibold text-[#fffdf6]'
-                      : 'rounded bg-surface-elevated px-2 py-0.5 text-xs font-semibold text-ink'
-                  }
-                >
+                <span data-testid="series-banner-years">
                   {years}
                 </span>
               )}
               {counts && (
-                <span
-                  data-testid="series-banner-counts"
-                  className={
-                    hasBackdrop
-                      ? 'rounded bg-[#18241e]/60 px-2 py-0.5 text-xs font-semibold text-[#fffdf6]'
-                      : 'rounded bg-surface-elevated px-2 py-0.5 text-xs font-semibold text-ink'
-                  }
-                >
+                <span data-testid="series-banner-counts">
                   {counts}
                 </span>
               )}
-              <span
-                data-testid="series-banner-rating"
-                className={
-                  hasBackdrop
-                    ? 'rounded bg-[#f2d18c]/20 border border-[#f2d18c]/40 px-2 py-0.5 text-xs font-bold text-[#f7dfa8]'
-                    : 'rounded bg-[#f2d18c]/40 border border-ink/20 px-2 py-0.5 text-xs font-bold text-ink'
-                }
-              >
+              <span data-testid="series-banner-rating" className="series-genre-pill bg-honey/50">
                 {ratingSummary.hasRating ? `★ ${ratingSummary.label}` : ratingSummary.label}
               </span>
             </div>
@@ -162,14 +113,7 @@ export function SeriesDetailBanner({
             {genreLabels.length > 0 && (
               <div className="mt-3 flex flex-wrap gap-1.5" data-testid="series-banner-genres">
                 {genreLabels.map((label) => (
-                  <span
-                    key={label}
-                    className={
-                      hasBackdrop
-                        ? 'inline-flex items-center rounded border border-[#c9ddbd]/40 bg-[#18241e]/70 px-2.5 py-0.5 text-xs font-semibold text-[#f7f3e9]'
-                        : 'series-genre-pill'
-                    }
-                  >
+                  <span key={label} className="series-genre-pill">
                     {label}
                   </span>
                 ))}
@@ -177,27 +121,17 @@ export function SeriesDetailBanner({
             )}
           </div>
 
-          <div className="shrink-0 sm:pt-1">{nextEpisodeAction}</div>
+          {nextEpisodeAction}
         </div>
 
         {seriesActions}
 
         {(synopsis || originalTitle || series.studios) && (
-          <details className={`mt-4 max-w-3xl text-sm ${hasBackdrop ? 'text-[#e6eedf]/90' : 'text-muted'}`}>
-            <summary
-              className={`inline-flex min-h-[44px] w-fit cursor-pointer items-center rounded-lg border px-3 text-xs font-bold transition-colors ${
-                hasBackdrop
-                  ? 'border-[#c9ddbd]/40 bg-[#18241e]/65 text-[#fffdf6] hover:bg-[#18241e]/85'
-                  : 'border-ink/25 bg-paper-white/80 text-ink hover:bg-mint/50'
-              }`}
-            >
+          <details className="mt-2 max-w-3xl text-sm text-muted">
+            <summary className="min-h-[44px] w-fit cursor-pointer rounded-md py-3 font-semibold text-brand-dark hover:underline">
               Giới thiệu phim bộ
             </summary>
-            <div
-              className={`motion-details-body mt-2.5 space-y-2 rounded-lg p-3.5 text-sm leading-relaxed ${
-                hasBackdrop ? 'bg-[#18241e]/75 text-[#f7f3e9]' : 'border border-surface-border/30 bg-paper-white/90 text-ink'
-              }`}
-            >
+            <div className="motion-details-body space-y-2 border-l-2 border-surface-border pl-3 leading-relaxed">
               {synopsis && <p>{synopsis}</p>}
               {originalTitle && <p className="text-xs opacity-90">Tên gốc: {originalTitle}</p>}
               {series.studios && <p className="text-xs opacity-90">Hãng phim: {series.studios}</p>}
@@ -205,6 +139,18 @@ export function SeriesDetailBanner({
           </details>
         )}
       </div>
+      {activeBackdrop && (
+        <div className="series-detail-art">
+          <img
+            src={activeBackdrop}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            referrerPolicy="no-referrer"
+            onError={() => setStage(primary === activeBackdrop && fallback && fallback !== primary ? 1 : 2)}
+          />
+        </div>
+      )}
     </header>
   );
 }

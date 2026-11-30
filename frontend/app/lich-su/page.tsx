@@ -1,10 +1,10 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
+import { BrandLoading, MascotIllustration } from '@/components/ui/Brand';
 import * as motion from '@/lib/motion';
 import {
   AlertCircle,
   Clock,
-  Film,
   History,
   Play,
   RefreshCw,
@@ -96,11 +96,10 @@ function formatWatchedTime(value: string): string {
 function WatchHistorySkeleton() {
   return (
     <div
-      role="status"
-      aria-label="Đang tải lịch sử xem"
       data-testid="watch-history-skeleton"
-      className="mt-6 space-y-4"
+      className="loading-shelf mt-6 space-y-4"
     >
+      <BrandLoading>Đang tải lịch sử xem…</BrandLoading>
       <div className="h-5 w-32 rounded bg-surface-elevated animate-pulse" />
       {Array.from({ length: 3 }).map((_, idx) => (
         <div
@@ -342,14 +341,12 @@ function WatchHistory({ token, userId }: { token: string; userId: number | null 
       ) : dayGroups.length === 0 ? (
         <section
           data-testid="watch-history-empty"
-          className="flex flex-col items-center rounded-xl border border-dashed border-surface-border bg-paper-white px-6 py-14 text-center"
+          className="state-panel"
         >
-          <div className="grid h-12 w-12 place-items-center rounded-xl border border-ink/25 bg-mint/60 text-ink">
-            <Film size={24} aria-hidden="true" />
-          </div>
+          <MascotIllustration slot="library" className="state-illustration" loading="lazy" />
           <h2 className="mt-4 text-lg font-bold text-ink">Chưa có tập nào trong lịch sử xem</h2>
           <p className="mt-1.5 max-w-md text-sm leading-relaxed text-muted">
-            Mỗi khi bé mở xem một tập trên Dippie, mốc dừng sẽ tự lưu lại ở đây để ba mẹ bấm xem tiếp.
+            Mỗi khi bé mở xem một tập trên Dieppie, mốc dừng sẽ tự lưu lại ở đây để ba mẹ bấm xem tiếp.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link to="/series" className="btn-primary text-xs">
@@ -490,7 +487,7 @@ function WatchHistory({ token, userId }: { token: string; userId: number | null 
           onClose={() => setConfirmClear(false)}
         >
           <p className="text-sm leading-relaxed text-muted">
-            Dippie sẽ xóa mốc xem của tất cả các tập trong tài khoản này. Lịch sử đã xóa sẽ không lấy lại được và mục <strong>Xem tiếp</strong> sẽ trống cho đến khi nhà mình mở xem tập mới.
+            Dieppie sẽ xóa mốc xem của tất cả các tập trong tài khoản này. Lịch sử đã xóa sẽ không lấy lại được và mục <strong>Xem tiếp</strong> sẽ trống cho đến khi nhà mình mở xem tập mới.
           </p>
           {actionError && (
             <p role="alert" className="mt-3 rounded-lg border border-red-800/35 bg-red-50 p-3 text-xs text-red-900">
@@ -527,18 +524,16 @@ export default function WatchHistoryPage() {
 
   return (
     <main id="main-content" tabIndex={-1} className="page-shell min-h-[72vh] max-w-4xl py-8 sm:py-12">
-      <header className="rounded-xl border-2 border-ink bg-paper-white p-6 shadow-brand-sm sm:p-7">
+      <header className="catalog-hero catalog-hero--series">
         <div className="flex items-center gap-3">
           <div className="grid h-11 w-11 shrink-0 place-items-center rounded-lg border border-ink bg-mint text-ink">
-            <History size={20} aria-hidden="true" />
+            <MascotIllustration slot="storybook" className="brand-sticker" fallback={<History size={20} aria-hidden="true" />} />
           </div>
           <div>
-            <span className="text-xs font-bold text-brand-dark">
-              Tài khoản của bạn
-            </span>
-            <h1 className="text-2xl font-bold text-ink sm:text-3xl">Lịch sử xem</h1>
+            <h1 className="page-title">Lịch sử xem</h1>
           </div>
         </div>
+        <Link to="/profile" className="shelf-link">Thư viện</Link>
       </header>
 
       {status === 'authenticated' && token && <WatchHistory token={token} userId={user?.id ?? null} />}

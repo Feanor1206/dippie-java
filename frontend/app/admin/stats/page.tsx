@@ -107,11 +107,11 @@ export default function AdminStatsPage() {
             <BarChart3 size={14} aria-hidden="true" />
             <span>Quản trị hệ thống</span>
           </div>
-          <h1 className="mt-1 text-2xl font-extrabold text-ink sm:text-3xl">
+          <h1 className="page-title mt-1">
             Thống kê tổng quan
           </h1>
           <p className="mt-1 text-sm text-muted">
-            Xem số người dùng, số phim, lượt xem và điểm chấm trên Dippie.
+            Xem số người dùng, số phim, lượt xem và điểm chấm trên Dieppie.
           </p>
         </div>
 

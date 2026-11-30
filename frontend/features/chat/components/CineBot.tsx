@@ -1,10 +1,12 @@
 import { YouTubeLink } from '@/components/ui/YouTubeLink';
+import { MascotIllustration } from '@/components/ui/Brand';
 import { ArtworkImage } from '@/features/series/components/ArtworkImage';
 import { foldVietnamese } from '@/features/series/seriesBrowseUtils';
 import { useSeriesCards } from '@/lib/hooks/useCatalogData';
 import type { SeriesCard } from '@/lib/services/seriesCardService';
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
+import { MessageCircle, RotateCcw, X } from 'lucide-react';
 import { sendChatMessage, type ChatMessage, type ChatServiceResponse } from '@/lib/services/chatService';
 import { useWatchlist } from '@/lib/context/WatchlistContext';
 import { useAuth } from '@/lib/context/AuthContext';
@@ -468,23 +470,26 @@ function CineBotConversation({
       role="dialog"
       aria-modal="true"
       aria-labelledby="cinebot-dialog-title"
-      className="fixed inset-0 z-50 flex items-end justify-end p-0 sm:p-6 bg-black/60 backdrop-blur-sm animate-fade-in pointer-events-auto"
+      className="fixed inset-0 z-50 flex items-end justify-end bg-ink/65 animate-fade-in pointer-events-auto sm:p-6"
     >
-      <div className="motion-sheet-enter flex h-full w-full flex-col overflow-hidden bg-paper-white border-0 sm:border-2 sm:border-ink sm:rounded-xl sm:h-[620px] sm:w-[440px] sm:shadow-brand-lg">
-        <div className="flex items-center justify-between border-b border-ink/20 bg-[#edf3e4] px-4 py-3">
-          <div>
-            <h2 id="cinebot-dialog-title" className="comic-heading text-xl font-bold text-ink">
-              CineBot
-            </h2>
-            <p className="text-[0.6875rem] text-muted">Gợi ý phim hoạt hình cho cả nhà</p>
+      <div className="motion-sheet-enter flex h-full w-full flex-col overflow-hidden bg-paper-white sm:h-[min(620px,calc(100dvh-48px))] sm:w-[440px] sm:rounded-xl sm:border sm:border-ink sm:shadow-brand-lg">
+        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-ink/20 bg-mint px-3 py-2.5 sm:px-4">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <MascotIllustration slot="thinking" className="chat-mascot" fallback={
+              <MessageCircle size={22} className="shrink-0 text-brand-dark" aria-hidden="true" />
+            } />
+            <div>
+              <h2 id="cinebot-dialog-title" className="comic-heading text-xl font-bold text-ink">CineBot</h2>
+              <p className="text-xs text-muted">Tìm phim qua những gì bạn nhớ</p>
+            </div>
           </div>
 
           <div className="flex items-center gap-1">
             <button type="button" onClick={resetChat} title="Làm mới" aria-label="Làm mới cuộc trò chuyện" className={HEADER_BUTTON_CLASS}>
-              Làm mới
+              <RotateCcw size={18} aria-hidden="true" />
             </button>
             <button type="button" onClick={onClose} title="Đóng" aria-label="Đóng CineBot" className={HEADER_BUTTON_CLASS}>
-              Đóng
+              <X size={20} aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -514,14 +519,15 @@ function CineBotConversation({
 
             return (
             <div key={message.id} className={`flex flex-col ${message.sender === 'user' ? 'items-end' : 'items-start'}`}>
+              {isWelcomeMsg && <MascotIllustration slot="cineBot" className="chat-welcome-art" />}
               <div
                 role={message.isError ? 'alert' : undefined}
-                className={`max-w-[88%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed shadow-sm ${
+                className={`chat-message rounded-xl px-4 py-2.5 text-sm leading-relaxed ${
                   message.sender === 'user'
-                    ? 'bg-brand text-ink font-medium rounded-br-sm border border-ink/25'
+                    ? 'bg-mint text-ink font-medium rounded-br-sm border border-surface-border'
                     : message.isError
                     ? 'bg-amber-500/15 text-amber-950 border border-amber-700/40 rounded-bl-sm'
-                    : 'bg-surface-elevated text-ink border border-surface-border/40 rounded-bl-sm'
+                    : 'bg-surface-muted text-ink border border-surface-border/40 rounded-bl-sm'
                 }`}
               >
                 <p>
@@ -592,7 +598,7 @@ function CineBotConversation({
 
           {isTyping && (
             <div className="flex flex-wrap items-center gap-2">
-              <div role="status" className="text-xs text-muted bg-surface-muted border border-brand/40 rounded-md px-3 py-2 w-fit">
+              <div role="status" className="chat-typing rounded-md border border-surface-border bg-surface-muted px-3 py-2 text-xs text-muted">
                 Đang trả lời…
               </div>
               <button
@@ -632,7 +638,7 @@ function CineBotConversation({
         </div>
 
         <div className="border-t border-surface-border bg-surface-muted p-3">
-          <div className="input-shell flex items-center gap-2 rounded-md border border-surface-border bg-surface px-3 py-2">
+          <div className="input-shell flex items-center gap-2 rounded-lg border border-surface-border bg-surface px-2 py-2">
             <input
               ref={inputRef}
               id="cinebot-message-input"

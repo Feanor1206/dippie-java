@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { BrandLoading, MascotIllustration } from '@/components/ui/Brand';
+import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
+import { MovieCardSkeleton } from '@/features/series/components/ArtworkImage';
 import type { SeriesCard as SeriesCardData } from '@/lib/services/seriesCardService';
 import { useSeriesCards } from '@/lib/hooks/useCatalogData';
 import { SeriesCard } from '@/features/series/components/SeriesCard';
@@ -96,9 +98,10 @@ export function SeriesRow({
       data-reveal-group=""
     >
       <div className="shelf-heading items-center">
-        <h2 id="series-row-title" className="section-title">
-          {title}
-        </h2>
+        <div className="shelf-heading-title">
+          <MascotIllustration slot="ticket" className="brand-sticker" loading="lazy" />
+          <h2 id="series-row-title" className="section-title">{title}</h2>
+        </div>
         <div className="flex items-center gap-2">
           {!loading && !error && cards.length > 0 && (
             <div className="hidden sm:flex items-center gap-1.5">
@@ -126,26 +129,17 @@ export function SeriesRow({
           )}
           <Link to={viewAllHref} className="shelf-link ml-1" data-testid="series-row-view-all">
             Xem tất cả
+            <ArrowRight size={16} className="ml-1.5" aria-hidden="true" />
           </Link>
         </div>
       </div>
 
       {loading ? (
-        <div
-          className="series-row-track movie-row"
-          role="status"
-          aria-label="Đang tải phim bộ"
-          data-testid="series-row-skeleton"
-        >
-          {Array.from({ length: 4 }).map((_, index) => (
-            <div key={index} className="series-row-item series-skeleton-card animate-pulse">
-              <div className="aspect-video w-full bg-surface-elevated" />
-              <div className="space-y-2 p-3.5">
-                <div className="h-4 w-3/4 rounded bg-surface-elevated" />
-                <div className="h-3 w-1/2 rounded bg-surface-elevated" />
-              </div>
-            </div>
-          ))}
+        <div className="loading-shelf" data-testid="series-row-skeleton">
+          <BrandLoading>Đang tải phim bộ…</BrandLoading>
+          <div className="series-row-track movie-row">
+            {Array.from({ length: 4 }, (_, index) => <MovieCardSkeleton key={index} className="series-row-item" />)}
+          </div>
         </div>
       ) : error ? (
         <div className="shelf-message" role="alert">
@@ -155,7 +149,10 @@ export function SeriesRow({
           </button>
         </div>
       ) : cards.length === 0 ? (
-        <div className="shelf-message">Chưa có phim bộ nào.</div>
+        <div className="shelf-message">
+          <MascotIllustration slot="library" className="state-illustration" loading="lazy" />
+          <span>Chưa có phim bộ nào.</span>
+        </div>
       ) : (
         <div
           ref={trackRef}

@@ -319,7 +319,7 @@ test('A cross-tab logout resets local state and an account erase shows the succe
   view.render().finishAccountDeletion('b');
   assert.equal(view.render().status, 'guest');
   assert.equal(view.storage.has('dippie_auth_user'), false);
-  assert.deepEqual(view.notices(), ['Đã xóa tài khoản Dippie.']);
+  assert.deepEqual(view.notices(), ['Đã xóa tài khoản Dieppie.']);
 });
 
 test('A delayed auth verification cannot restore a token already cleared in another tab', async () => {
@@ -1166,7 +1166,7 @@ test('21. UI H2: MovieCard renders unconfirmed ADD badge/label and click trigger
 
   assert.match(buttons[0].props['aria-label'], /Chưa lưu được Movie X vào Xem sau, nhấn để thử lại/);
   assert.match(buttons[0].props.title, /Chưa lưu được vào Xem sau, nhấn để thử lại/);
-  assert.match(buttons[0].props.className, /bg-amber-400/);
+  assert.match(buttons[0].props.className, /bg-honey/);
 
   buttons[0].props.onClick({ preventDefault: () => {}, stopPropagation: () => {} });
   await h.settle();
@@ -1183,7 +1183,7 @@ test('21. UI H2: MovieCard renders unconfirmed ADD badge/label and click trigger
 
   assert.equal(badges.length, 0);
   assert.match(buttons[0].props['aria-label'], /Bỏ Movie X khỏi Xem sau/);
-  assert.match(buttons[0].props.className, /bg-brand/);
+  assert.equal(buttons[0].props['aria-pressed'], true);
 });
 
 test('22. UI H2: MovieCard renders unconfirmed DELETE label and click triggers retry DELETE, returning to normal on confirm', async () => {
@@ -1234,7 +1234,7 @@ test('22. UI H2: MovieCard renders unconfirmed DELETE label and click triggers r
 
   assert.match(buttons[0].props['aria-label'], /Chưa bỏ được Movie Y khỏi Xem sau, nhấn để thử lại/);
   assert.match(buttons[0].props.title, /Chưa bỏ được khỏi Xem sau, nhấn để thử lại/);
-  assert.match(buttons[0].props.className, /bg-amber-400/);
+  assert.match(buttons[0].props.className, /bg-honey/);
 
   buttons[0].props.onClick({ preventDefault: () => {}, stopPropagation: () => {} });
   await h.settle();

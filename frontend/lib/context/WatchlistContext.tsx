@@ -11,6 +11,7 @@ import React, {
   ReactNode,
 } from 'react';
 import { useAuth } from './AuthContext';
+import { BrandLoading } from '@/components/ui/Brand';
 import { GuestSyncDialog } from '@/features/library/components/GuestSyncDialog';
 import {
   clearGuestSyncData,
@@ -570,7 +571,7 @@ export function WatchlistProvider({ children }: { children: ReactNode }) {
           if (isUncertainNetworkError(err)) {
             const operation = journalRef.current.get(operationKey);
             if (operation && operation.id === operationId) operation.status = 'uncertain';
-            showToast('Mạng chập chờn hoặc hết thời gian chờ. Dippie đang kiểm tra lại…', 'error');
+            showToast('Mạng chập chờn hoặc hết thời gian chờ. Dieppie đang kiểm tra lại…', 'error');
             void loadLibrary({ isBackgroundReconcile: true });
           } else {
             const operation = journalRef.current.get(operationKey);
@@ -821,10 +822,10 @@ export function WatchlistProvider({ children }: { children: ReactNode }) {
               aria-modal="true"
               aria-label="Đang mở CineBot"
               data-testid="cinebot-loading-shell"
-              className="fixed inset-0 z-50 flex items-end justify-end p-0 sm:p-6 bg-black/60 backdrop-blur-sm pointer-events-auto"
+              className="fixed inset-0 z-50 flex items-end justify-end bg-ink/65 pointer-events-auto sm:p-6"
             >
-              <div className="flex h-full w-full flex-col overflow-hidden bg-paper-white border-0 sm:border-2 sm:border-ink sm:rounded-xl sm:h-[620px] sm:w-[440px] sm:shadow-brand-lg">
-                <div className="flex items-center justify-between border-b border-ink/20 bg-[#edf3e4] px-4 py-3">
+              <div className="flex h-full w-full flex-col overflow-hidden bg-paper-white sm:h-[min(620px,calc(100dvh-48px))] sm:w-[440px] sm:rounded-xl sm:border sm:border-ink sm:shadow-brand-lg">
+                <div className="flex items-center justify-between border-b border-ink/20 bg-mint px-4 py-3">
                   <div>
                     <p className="comic-heading text-xl font-bold text-ink">CineBot</p>
                     <p className="text-[0.6875rem] text-muted">Đang chuẩn bị khung trò chuyện…</p>
@@ -838,8 +839,8 @@ export function WatchlistProvider({ children }: { children: ReactNode }) {
                     Đóng
                   </button>
                 </div>
-                <div role="status" className="flex flex-1 items-center justify-center p-6 text-sm text-muted">
-                  Đang mở CineBot…
+                <div className="flex flex-1 items-center justify-center p-6 text-muted">
+                  <BrandLoading>Đang mở CineBot…</BrandLoading>
                 </div>
               </div>
             </div>

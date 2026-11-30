@@ -1,5 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
+import { BrandLoading, MascotIllustration } from '@/components/ui/Brand';
 import * as motion from '@/lib/motion';
 import {
   AlertCircle,
@@ -14,6 +15,7 @@ import {
   User,
 } from 'lucide-react';
 import { MovieCard } from '@/features/movies/components/MovieCard';
+import { MovieCardSkeleton } from '@/features/series/components/ArtworkImage';
 import { ChildAvatarBadge } from '@/features/profiles/components/ChildAvatarBadge';
 import { useWatchlist } from '@/lib/context/WatchlistContext';
 import { useAuth } from '@/lib/context/AuthContext';
@@ -164,7 +166,7 @@ function MissingItemCard({
         <p className="text-[0.6875rem] text-muted mt-1">
           {isError
             ? 'Chưa kết nối được máy chủ để tải thông tin phim.'
-            : 'Phim này không còn trong kho phim Dippie.'}
+            : 'Phim này không còn trong kho phim Dieppie.'}
         </p>
       </div>
       {isError ? (
@@ -314,33 +316,30 @@ export function ProfileOverview() {
         </div>
       )}
 
-      <div data-reveal-section="" className="rounded-xl border border-surface-border bg-surface p-6 sm:p-8">
+      <header data-reveal-section="" className="library-header">
         <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-4">
+          <div className="flex min-w-0 items-center gap-4">
             {!isGuestMode && isKidMode && activeProfile ? (
               <ChildAvatarBadge avatarKey={activeProfile.avatarKey} size="md" />
             ) : (
-              <div className="grid h-12 w-12 place-items-center rounded-md bg-brand text-base font-bold text-zinc-950 shadow-brand-sm">
+              <div className="grid h-12 w-12 shrink-0 place-items-center rounded-lg border border-ink bg-honey font-bold text-ink">
                 {isGuestMode ? <User size={22} /> : getUserInitials(user?.fullName || user?.username, 'K')}
               </div>
             )}
-            <div>
-              <div className="flex items-center gap-2">
+            <div className="min-w-0">
+              <h1 className="page-title">Thư viện</h1>
+              <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 break-words [overflow-wrap:anywhere]">
                 <span className="text-xs font-bold text-brand-dark">
-                  {isGuestMode ? 'Chế độ khách' : isKidMode ? 'Hồ sơ trẻ em' : 'Tài khoản Dippie'}
+                  {isGuestMode ? 'Chế độ khách' : isKidMode && activeProfile ? activeProfile.name : user?.fullName || user?.username}
                 </span>
-                <span className="text-muted">•</span>
                 <span className="text-xs text-muted">
                   {isGuestMode
                     ? 'Lưu trên máy này'
                     : isKidMode
-                    ? 'Thư viện riêng của bé'
+                    ? 'Hồ sơ trẻ em'
                     : user?.email || 'Đã đồng bộ theo tài khoản'}
                 </span>
               </div>
-              <h1 className="text-xl sm:text-2xl font-bold text-ink mt-0.5">
-                {isGuestMode ? 'Khách' : isKidMode && activeProfile ? activeProfile.name : user?.fullName || user?.username}
-              </h1>
             </div>
           </div>
 
@@ -379,38 +378,19 @@ export function ProfileOverview() {
           </div>
         </div>
 
-        <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4 border-t border-surface-border pt-6">
-          {[
-            { label: 'Xem sau', value: watchlist.length, icon: <Bookmark size={14} className="text-brand-dark" /> },
-            { label: 'Yêu thích', value: favorites.length, icon: <Heart size={14} className="text-brand-dark" /> },
-            { label: 'Chấm điểm', value: ratingsCount, icon: <Star size={14} className="text-brand-dark" /> },
-          ].map((stat) => (
-            <div key={stat.label} className="rounded-lg border border-surface-border bg-surface-muted p-3 sm:p-4">
-              <div className="flex items-center gap-2 text-muted text-xs">
-                {stat.icon}
-                <span>{stat.label}</span>
-              </div>
-              <p className="mt-1 text-lg sm:text-2xl font-bold text-ink">{stat.value}</p>
-            </div>
-          ))}
-
-          <div className="rounded-lg border border-surface-border bg-surface-muted p-3 sm:p-4">
-            <div className="flex items-center gap-2 text-muted text-xs">
-              <Film size={14} className="text-brand-dark" />
-              <span>Thể loại hay xem</span>
-            </div>
-            <p className="mt-1 text-xs sm:text-sm font-semibold text-ink truncate">
-              {topGenres.length > 0 ? topGenres.map((g) => genreLabel(g[0])).join(', ') : 'Chưa có'}
-            </p>
+        {topGenres.length > 0 && (
+          <div className="mt-4 flex flex-wrap items-center gap-2 text-sm text-muted">
+            <span>Thể loại hay xem</span>
+            {topGenres.map(([genre]) => <span key={genre} className="series-genre-pill">{genreLabel(genre)}</span>)}
           </div>
-        </div>
-      </div>
+        )}
+      </header>
 
       <section data-reveal-section="" className="mt-8">
         <div
           role="tablist"
           aria-label="Thư viện"
-          className="flex overflow-x-auto whitespace-nowrap border-b border-surface-border"
+          className="library-tabs"
         >
           {tabMeta.map((tab) => (
             <button
@@ -423,11 +403,7 @@ export function ProfileOverview() {
               tabIndex={activeTab === tab.id ? 0 : -1}
               onClick={() => setActiveTab(tab.id)}
               onKeyDown={(event) => handleTabKeyDown(event, tab.id)}
-              className={`flex shrink-0 min-h-[44px] items-center gap-2 border-b-2 px-4 py-3 text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
-                activeTab === tab.id
-                  ? 'border-brand text-brand-dark'
-                  : 'border-transparent text-muted hover:text-ink'
-              }`}
+              className="library-tab"
             >
               {tab.icon} {tab.label} ({tab.count})
             </button>
@@ -477,18 +453,10 @@ export function ProfileOverview() {
           className="mt-6"
         >
           {isInitialLoading ? (
-            <div role="status" className="space-y-3">
-              <p className="text-xs text-muted">Đang tải thư viện của bạn…</p>
+            <div className="loading-shelf">
+              <BrandLoading>Đang tải thư viện của bạn…</BrandLoading>
               <div className={GRID_CLASS}>
-                {Array.from({ length: 6 }).map((_, index) => (
-                  <div key={index} className="overflow-hidden rounded-lg border border-surface-border/40 bg-paper-white animate-pulse">
-                    <div className="aspect-[2/3] w-full bg-surface-elevated" />
-                    <div className="space-y-2 p-3">
-                      <div className="h-3.5 w-3/4 rounded bg-surface-elevated" />
-                      <div className="h-3 w-1/2 rounded bg-surface-elevated" />
-                    </div>
-                  </div>
-                ))}
+                {Array.from({ length: 6 }, (_, index) => <MovieCardSkeleton key={index} poster />)}
               </div>
             </div>
           ) : activeItems.length > 0 ? (
@@ -628,10 +596,12 @@ function EmptyState({
   openChat: () => void;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-surface-border bg-surface px-6 py-14 text-center">
-      <Film className="text-muted mb-2.5" size={28} />
-      <h3 className="text-base font-bold text-ink">{title}</h3>
-      <p className="mt-1 max-w-md text-xs text-muted">{description}</p>
+    <div className="state-panel">
+      <MascotIllustration slot="library" className="state-illustration" loading="lazy" fallback={
+        <Film className="state-icon" size={28} aria-hidden="true" />
+      } />
+      <h2 className="mt-3 text-xl font-bold text-ink">{title}</h2>
+      <p className="mt-2 max-w-md text-sm text-muted">{description}</p>
       <div className="mt-4 flex flex-wrap justify-center gap-2">
         <Link to="/" className="btn-primary text-xs">
           Chọn phim <ArrowRight size={13} />

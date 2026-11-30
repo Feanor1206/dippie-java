@@ -306,7 +306,7 @@ test('PostSignupFamilyModal offers family setup after sign-up and routeTitle res
 
   const routeMod = { exports: {} };
   runWithSharedModules(transpileRel('lib/routeTitle.ts'), { module: routeMod, exports: routeMod.exports });
-  assert.equal(routeMod.exports.resolveRouteTitle('/gia-dinh'), 'Gia đình · Dippie');
+  assert.equal(routeMod.exports.resolveRouteTitle('/gia-dinh'), 'Gia đình · Dieppie');
 });
 
 test('ExitKidModeDialog switches directly to a sibling after verifying parent PIN, and Navbar exposes Gia đình, Chọn bé, Tìm, avatar menu, and reduce-motion toggle', async () => {

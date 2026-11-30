@@ -11,7 +11,7 @@ export const PASSWORD_RULES_HINT = 'Mật khẩu dài từ 6 đến 50 ký tự.
 export const PASSWORD_STRENGTH_TIP =
   'Nên dài từ 10 ký tự trở lên, có cả chữ và số để bảo vệ tài khoản tốt hơn.';
 export const PASSWORD_RESET_REQUEST_SENT_MESSAGE =
-  'Nếu email này đã đăng ký Dippie, Dippie vừa gửi liên kết đặt lại mật khẩu. Bạn kiểm tra hộp thư đến và cả mục thư rác trong vài phút tới nhé.';
+  'Nếu email này đã đăng ký Dieppie, Dieppie vừa gửi liên kết đặt lại mật khẩu. Bạn kiểm tra hộp thư đến và cả mục thư rác trong vài phút tới nhé.';
 export const PASSWORD_RESET_UNAVAILABLE_MESSAGE =
   'Tính năng đặt lại mật khẩu tạm chưa bật trên máy chủ. Bạn thử lại sau nhé.';
 export const PASSWORD_RESET_RATE_LIMIT_MESSAGE =
@@ -182,7 +182,7 @@ export async function requestPasswordReset(
     if (err instanceof RequestTimeoutError) {
       throw new PasswordResetError(err.message, 408, 'timeout');
     }
-    throw new PasswordResetError('Không kết nối được với Dippie. Bạn kiểm tra lại mạng rồi thử lại nhé.', 0, 'network');
+    throw new PasswordResetError('Không kết nối được với Dieppie. Bạn kiểm tra lại mạng rồi thử lại nhé.', 0, 'network');
   }
 }
 
@@ -241,6 +241,6 @@ export async function confirmPasswordReset(
     if (err instanceof RequestTimeoutError) {
       throw new PasswordResetError(err.message, 408, 'timeout');
     }
-    throw new PasswordResetError('Không kết nối được với Dippie. Bạn kiểm tra lại mạng rồi thử lại nhé.', 0, 'network');
+    throw new PasswordResetError('Không kết nối được với Dieppie. Bạn kiểm tra lại mạng rồi thử lại nhé.', 0, 'network');
   }
 }

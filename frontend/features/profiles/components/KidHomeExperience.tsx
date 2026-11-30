@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { Play, Search } from 'lucide-react';
+import { MascotIllustration } from '@/components/ui/Brand';
 import { useOptionalAuth } from '@/lib/context/AuthContext';
 import { ChildAvatarBadge } from '@/features/profiles/components/ChildAvatarBadge';
 import {
@@ -24,7 +25,6 @@ import { cleanMediaTitle } from '@/lib/labels';
 import { parseTimestamp } from '@/lib/timestamps';
 import { computeProgressPercent, formatEpisodeTag } from '@/features/series/seriesBrowseUtils';
 import type { Movie } from '@/types/movie';
-import coverArt from '@/assets/dippie-cover.svg';
 
 type ResumeTileItem = {
   id: string;
@@ -179,14 +179,14 @@ export function KidHomeExperience({
       <section
         aria-label="Lời chào hồ sơ của bé"
         data-testid="kid-home-greeting"
-        className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-ink bg-paper-white px-4 py-3.5 shadow-[3px_3px_0_#203328] sm:px-5"
+        className="family-header flex flex-wrap items-center justify-between gap-3"
       >
         <div className="flex min-w-0 items-center gap-3">
           <span data-testid="kid-home-avatar" className="inline-flex shrink-0">
             <ChildAvatarBadge avatarKey={activeProfile?.avatarKey || 'bear'} size="md" />
           </span>
           <div className="min-w-0">
-            <h1 className="truncate font-display text-xl font-bold text-ink sm:text-2xl">
+            <h1 className="page-title">
               {`Chào ${activeProfile?.name || 'bé'}!`}
             </h1>
             <p className="text-xs font-medium text-muted sm:text-sm">
@@ -386,13 +386,7 @@ export function KidHomeExperience({
             </Link>
           </div>
         </div>
-        <img
-          src={coverArt}
-          alt="Bạn nhỏ và thỏ đi đến rạp chiếu phim trong rừng"
-          width="220"
-          height="168"
-          className="h-auto w-44 shrink-0 rounded-lg border border-ink/20 bg-[#d7e7cb] sm:w-52"
-        />
+        <MascotIllustration slot="cinema" className="state-illustration shrink-0" loading="lazy" />
       </section>
     </main>
   );

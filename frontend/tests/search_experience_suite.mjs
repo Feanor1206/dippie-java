@@ -599,7 +599,7 @@ test('9. Catalog search: unmount cancels the active request', async () => {
 
   assert.ok(h.abortedSignals.some((signal) => signal.aborted), 'Unmount must abort in-flight catalog search');
 });
-test('10. S4 (P2): MovieCard renders fallback placeholder when poster is missing or empty', () => {
+test('10. S4 (P2): MovieCard passes missing posters to shared artwork with a title for the fallback', () => {
   const movieWithoutPoster = sampleMovie({
     id: 'anim-no-poster',
     title: 'The Tale of Princess Kaguya',
@@ -608,20 +608,17 @@ test('10. S4 (P2): MovieCard renders fallback placeholder when poster is missing
 
   const cardNode = renderActualMovieCard(movieWithoutPoster);
 
-  const imageNodes = findNodes(cardNode, (n) => n.type === 'img');
-  assert.equal(imageNodes.length, 0, 'Must NOT render Image when poster is empty');
-
-  const filmIcons = findNodes(cardNode, (n) => n.type === 'Film');
-  assert.ok(filmIcons.length > 0, 'Placeholder must render Film icon');
-
-  const cardText = getText(cardNode);
-  assert.ok(cardText.includes('The Tale of Princess Kaguya'), 'Placeholder must display movie title');
+  const artwork = findNodes(cardNode, (node) => node.props?.aspectClassName === 'aspect-[4/5]');
+  assert.equal(artwork.length, 1);
+  assert.equal(artwork[0].props.src, null);
+  assert.equal(artwork[0].props.title, 'The Tale of Princess Kaguya');
+  assert.ok(getText(cardNode).includes('The Tale of Princess Kaguya'));
 
   const links = findNodes(cardNode, (n) => n.type === 'route-link');
   assert.ok(links.some((l) => l.props.to === '/movies/anim-no-poster'), 'Must link to /movies/anim-no-poster');
 });
 
-test('11. S4 (P2): MovieCard renders a poster with the correct src and alt', () => {
+test('11. S4 (P2): MovieCard passes the poster URL and keeps its artwork decorative beside the movie title', () => {
   const movieWithPoster = sampleMovie({
     id: 'anim-totoro',
     title: 'My Neighbor Totoro',
@@ -630,13 +627,11 @@ test('11. S4 (P2): MovieCard renders a poster with the correct src and alt', () 
 
   const cardNode = renderActualMovieCard(movieWithPoster);
 
-  const imageNodes = findNodes(cardNode, (n) => n.type === 'img');
-  assert.equal(imageNodes.length, 1, 'Must render exactly one image');
-  assert.equal(imageNodes[0].props.src, 'https://cdn.example.com/totoro.jpg');
-  assert.equal(imageNodes[0].props.alt, 'My Neighbor Totoro');
-
-  const filmIcons = findNodes(cardNode, (n) => n.type === 'Film');
-  assert.equal(filmIcons.length, 0, 'Must not render Film fallback when valid poster exists');
+  const artwork = findNodes(cardNode, (node) => node.props?.aspectClassName === 'aspect-[4/5]');
+  assert.equal(artwork.length, 1);
+  assert.equal(artwork[0].props.src, 'https://cdn.example.com/totoro.jpg');
+  assert.equal(artwork[0].props.alt, '');
+  assert.match(getText(cardNode), /My Neighbor Totoro/);
 });
 
 test('12. S4 (P2): MovieCard renders unconfirmed watchlist status badge and executes retry action', () => {

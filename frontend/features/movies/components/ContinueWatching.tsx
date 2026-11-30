@@ -69,9 +69,10 @@ export function ContinueWatching({ films }: { films: MovieProgressRecord[] }) {
       data-testid="continue-watching"
       data-reveal-group=""
     >
-      <h2 id="continue-title" className="section-title mb-4">
-        Xem tiếp
-      </h2>
+      <div className="shelf-heading">
+        <h2 id="continue-title" className="section-title">Xem tiếp</h2>
+        <Link to="/lich-su" className="shelf-link">Lịch sử xem</Link>
+      </div>
       <div className="film-grid">
         {unique.map((entry) => {
           const percent = computeProgressPercent(entry.position, entry.duration);
@@ -83,7 +84,7 @@ export function ContinueWatching({ films }: { films: MovieProgressRecord[] }) {
               to={entry.href}
               data-testid="continue-card"
               data-reveal-item=""
-              className="continue-card group overflow-hidden focus-visible:outline-none"
+              className="movie-card continue-card group"
             >
               <ArtworkImage
                 src={
@@ -91,7 +92,7 @@ export function ContinueWatching({ films }: { films: MovieProgressRecord[] }) {
                     ? toCompactCardArtworkUrl(entry.thumbnailUrl)
                     : entry.thumbnailUrl
                 }
-                alt={entry.seriesTitle ? `${entry.seriesTitle}: ${entry.title}` : entry.title}
+                alt=""
                 title={entry.seriesTitle || entry.title}
                 seed={entry.id}
                 imgClassName="transition-transform duration-300 group-hover:scale-105"
@@ -114,7 +115,7 @@ export function ContinueWatching({ films }: { films: MovieProgressRecord[] }) {
                 )}
               </ArtworkImage>
 
-              <div className="continue-card-body">
+              <div className="movie-card-body">
                 {(entry.seriesTitle || entry.episodeTag) && (
                   <div className="flex flex-wrap items-center gap-1.5 text-xs">
                     {entry.episodeTag && (
@@ -129,7 +130,7 @@ export function ContinueWatching({ films }: { films: MovieProgressRecord[] }) {
                     )}
                   </div>
                 )}
-                <h3 className="line-clamp-2 font-display text-base font-bold leading-snug text-ink">
+                <h3 className="movie-card-title">
                   {entry.title}
                 </h3>
                 <time dateTime={entry.updatedAt} className="text-xs text-muted">

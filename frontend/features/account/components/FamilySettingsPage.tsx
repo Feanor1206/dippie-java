@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
+import { BrandLoading, MascotIllustration } from '@/components/ui/Brand';
 import { useAuth } from '@/lib/context/AuthContext';
 import * as motion from '@/lib/motion';
 import { MAX_CHILD_PROFILES } from '@/lib/services/profileService';
@@ -84,8 +85,8 @@ export function FamilySettingsPage({
       )}
 
       {isLoading ? (
-        <div role="status" aria-live="polite" className="mx-auto max-w-4xl space-y-6">
-          <p className="sr-only">Đang tải cài đặt gia đình…</p>
+        <div className="loading-shelf mx-auto max-w-4xl space-y-6">
+          <BrandLoading>Đang tải cài đặt gia đình…</BrandLoading>
           <div className="h-36 rounded-xl border border-surface-border bg-surface p-6 animate-pulse" />
           <div className="h-72 rounded-xl border border-surface-border bg-surface p-6 animate-pulse" />
         </div>
@@ -93,18 +94,18 @@ export function FamilySettingsPage({
         <section
           data-testid="family-guest-overview"
           aria-labelledby="family-guest-heading"
-          className="mx-auto max-w-3xl rounded-2xl border-2 border-ink bg-paper-white p-6 shadow-brand sm:p-8"
+          className="family-header mx-auto max-w-4xl"
         >
-          <span className="inline-flex rounded-full border border-ink bg-mint px-2.5 py-0.5 text-xs font-bold text-ink">
-            Dành cho gia đình
-          </span>
-          <h1 id="family-guest-heading" className="mt-2 font-display text-2xl sm:text-3xl font-bold text-ink">
-            Góc xem hoạt hình vừa vui vừa yên tâm cho cả nhà
-          </h1>
-          <p className="mt-3 text-base leading-relaxed text-muted">
-            Khi đăng nhập, ba mẹ có thể tạo hồ sơ riêng cho từng bé với thời lượng xem hợp lý và câu hỏi ôn bài nhẹ nhàng theo đúng độ tuổi.
-          </p>
-          <ul className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 text-sm text-ink">
+          <div className="family-intro">
+            <div>
+              <h1 id="family-guest-heading" className="page-title">Góc gia đình</h1>
+              <p className="mt-3 text-base leading-relaxed text-muted">
+                Khi đăng nhập, ba mẹ có thể tạo hồ sơ riêng cho từng bé với thời lượng xem hợp lý và câu hỏi ôn bài nhẹ nhàng theo đúng độ tuổi.
+              </p>
+            </div>
+            <MascotIllustration slot="family" className="state-illustration" />
+          </div>
+          <ul className="family-benefits mt-5 grid grid-cols-1 gap-3 text-sm text-ink sm:grid-cols-2">
             <li className="rounded-xl border border-surface-border bg-surface p-4">
               <strong className="block font-bold">Hồ sơ riêng &amp; Mã PIN phụ huynh</strong>
               <span className="mt-1 block text-muted">Lưu riêng lịch sử xem của từng bé, cần mã PIN khi đổi về tài khoản người lớn.</span>
@@ -151,13 +152,13 @@ export function FamilySettingsPage({
         <section
           data-testid="family-kid-mode-blocked"
           aria-labelledby="family-kid-mode-heading"
-          className="mx-auto max-w-2xl rounded-2xl border-2 border-ink bg-paper-white p-6 shadow-brand sm:p-8"
+          className="family-header mx-auto max-w-2xl"
         >
           <div className="flex items-center gap-4">
             <ChildAvatarBadge avatarKey={activeProfile?.avatarKey} size="md" />
             <div>
               <span className="text-xs font-bold text-brand-dark">Hồ sơ trẻ em</span>
-              <h1 id="family-kid-mode-heading" className="mt-0.5 text-xl sm:text-2xl font-bold text-ink">
+              <h1 id="family-kid-mode-heading" className="page-title mt-1">
                 Mục Gia đình dành riêng cho ba mẹ
               </h1>
             </div>
@@ -184,11 +185,11 @@ export function FamilySettingsPage({
         </section>
       ) : (
         <div className="mx-auto max-w-4xl space-y-8">
-          <div className="rounded-xl border border-surface-border bg-surface p-6 sm:p-8">
+          <header className="family-header">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <span className="text-xs font-bold text-brand-dark">Không gian phụ huynh</span>
-                <h1 className="mt-0.5 font-display text-2xl sm:text-3xl font-bold text-ink">
+                <h1 className="page-title mt-1">
                   Gia đình &amp; Hồ sơ của bé
                 </h1>
                 <p className="mt-1 text-base leading-relaxed text-muted">
@@ -214,7 +215,7 @@ export function FamilySettingsPage({
                 </Link>
               </div>
             </div>
-          </div>
+          </header>
 
           {shouldShowWizard ? (
             <FamilySetupWizard

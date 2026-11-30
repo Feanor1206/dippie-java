@@ -191,7 +191,7 @@ test('1. /account is reachable in mobile Navbar menu and desktop dropdown has me
   h.unmount();
 });
 
-test('2. ProfileOverview links to /account, has scrollable accessible tablist with arrow keys, 44px rating delete, and Vietnamese genres', async () => {
+test('2. ProfileOverview links to /account, has accessible tabs with arrow keys, 44px rating delete, and Vietnamese genres', async () => {
   const h = makeReactHarness();
   const focusedIds = [];
   const documentMock = {
@@ -282,13 +282,13 @@ test('2. ProfileOverview links to /account, has scrollable accessible tablist wi
 
   const tablist = findNodes(tree, (n) => n.props?.role === 'tablist')[0];
   assert.ok(tablist, 'Profile tabs must have role="tablist"');
-  assert.ok(tablist.props.className.includes('overflow-x-auto'));
-  assert.ok(tablist.props.className.includes('whitespace-nowrap'));
 
   const tabs = findNodes(tablist, (n) => n.props?.role === 'tab');
   assert.equal(tabs.length, 3);
   assert.equal(tabs[0].props['aria-selected'], true);
+  assert.equal(tabs[0].props.tabIndex, 0);
   assert.equal(tabs[1].props['aria-selected'], false);
+  assert.equal(tabs[1].props.tabIndex, -1);
 
   tabs[0].props.onKeyDown({ key: 'ArrowRight', preventDefault() {} });
   tree = h.render(() => mod.ProfileOverview());
@@ -311,13 +311,13 @@ test('2. ProfileOverview links to /account, has scrollable accessible tablist wi
 
 test('3. Route document.title resolver and light-theme contrast fixes in MovieDetail and MovieDetailPage', () => {
   const routeTitle = loadTsModule('lib/routeTitle.ts');
-  assert.equal(routeTitle.resolveRouteTitle('/'), 'Dippie · Phim hoạt hình');
-  assert.equal(routeTitle.resolveRouteTitle('/series'), 'Phim bộ · Dippie');
-  assert.equal(routeTitle.resolveRouteTitle('/series/ser_jadoo'), 'Xem phim bộ · Dippie');
-  assert.equal(routeTitle.resolveRouteTitle('/search'), 'Kho phim · Dippie');
-  assert.equal(routeTitle.resolveRouteTitle('/profile'), 'Thư viện · Dippie');
-  assert.equal(routeTitle.resolveRouteTitle('/account'), 'Cài đặt tài khoản · Dippie');
-  assert.equal(routeTitle.resolveRouteTitle('/unknown-path'), 'Không tìm thấy trang · Dippie');
+  assert.equal(routeTitle.resolveRouteTitle('/'), 'Dieppie · Phim hoạt hình');
+  assert.equal(routeTitle.resolveRouteTitle('/series'), 'Phim bộ · Dieppie');
+  assert.equal(routeTitle.resolveRouteTitle('/series/ser_jadoo'), 'Xem phim bộ · Dieppie');
+  assert.equal(routeTitle.resolveRouteTitle('/search'), 'Kho phim · Dieppie');
+  assert.equal(routeTitle.resolveRouteTitle('/profile'), 'Thư viện · Dieppie');
+  assert.equal(routeTitle.resolveRouteTitle('/account'), 'Cài đặt tài khoản · Dieppie');
+  assert.equal(routeTitle.resolveRouteTitle('/unknown-path'), 'Không tìm thấy trang · Dieppie');
 
   const movieDetailSource = fs.readFileSync(path.resolve(root, 'features/movies/components/MovieDetail.tsx'), 'utf8');
   assert.equal(movieDetailSource.includes('text-zinc-300'), false, 'MovieDetail must not keep invisible text-zinc-300');
@@ -566,7 +566,7 @@ test('5. SeriesDetailPage marks external-only episodes, sets document.title, use
   }
   tree = h.render(() => pageMod.default());
 
-  assert.equal(documentMock.title, 'Mẹ ơi / Jadoo · Công chúa Ori · Dippie');
+  assert.equal(documentMock.title, 'Mẹ ơi / Jadoo · Công chúa Ori · Dieppie');
   const fullText = getText(tree);
   assert.ok(fullText.includes('Mẹ ơi / Jadoo'));
   assert.equal(fullText.includes('[ahtn4gQsBXo].mp4'), false);
@@ -1116,20 +1116,43 @@ test('10. Finding 7: Remaining secondary links/buttons meet 44px touch targets a
   assert.match(css, /\.topic-chip\s*\{[^}]*min-height:\s*44px[^}]*min-width:\s*44px/);
 
   const indexHtml = fs.readFileSync(path.resolve(root, 'index.html'), 'utf8');
-  assert.ok(indexHtml.includes('href="/favicon.ico"'));
-  assert.ok(indexHtml.includes('href="/favicon.svg"'));
+  const { dieppieAssets } = loadTsModule('lib/dieppieAssets.ts');
+  const favicon = new URL(dieppieAssets.brand.favicon.src, 'http://localhost');
+  assert.ok(indexHtml.includes(`href="${favicon.pathname}${favicon.search}"`));
+  assert.ok(indexHtml.includes(`href="/favicon.ico${favicon.search}"`));
 
   const icoPath = path.resolve(root, 'public/favicon.ico');
-  assert.ok(fs.existsSync(icoPath));
   const icoBuf = fs.readFileSync(icoPath);
-  assert.ok(icoBuf.length > 50 && icoBuf.length < 4096);
   assert.equal(icoBuf.readUInt16LE(0), 0);
   assert.equal(icoBuf.readUInt16LE(2), 1);
-  assert.equal(icoBuf.readUInt16LE(4), 1);
-  assert.deepEqual([...icoBuf.subarray(22, 26)], [0x89, 0x50, 0x4e, 0x47]);
+  assert.equal(icoBuf.readUInt16LE(4), 3);
+  for (const [index, size] of [16, 32, 64].entries()) {
+    const entry = 6 + index * 16;
+    assert.equal(icoBuf[entry], size);
+    assert.equal(icoBuf[entry + 1], size);
+    const offset = icoBuf.readUInt32LE(entry + 12);
+    assert.deepEqual([...icoBuf.subarray(offset, offset + 4)], [0x89, 0x50, 0x4e, 0x47]);
+  }
+});
 
-  const svgPath = path.resolve(root, 'public/favicon.svg');
-  assert.ok(fs.existsSync(svgPath));
-  const svgText = fs.readFileSync(svgPath, 'utf8');
-  assert.ok(svgText.includes('<svg') && svgText.length < 1024);
+test('Dieppie asset manifest resolves unique SVG files with matching viewBox dimensions', () => {
+  const { dieppieAssets } = loadTsModule('lib/dieppieAssets.ts');
+  const files = new Set();
+  const payloads = new Set();
+  for (const [category, entries] of Object.entries(dieppieAssets)) {
+    for (const [name, asset] of Object.entries(entries)) {
+      const { pathname } = new URL(asset.src, 'http://localhost');
+      const assetPrefix = category === 'brand' && name === 'favicon' ? '/favicon.svg' : `/assets/dieppie/${category}/`;
+      assert.ok(pathname.startsWith(assetPrefix));
+      assert.ok(!files.has(pathname));
+      files.add(pathname);
+      const svg = fs.readFileSync(path.join(root, 'public', pathname.slice(1)), 'utf8');
+      assert.ok(!payloads.has(svg));
+      payloads.add(svg);
+      const box = svg.match(/viewBox="[^"]*? ([0-9]+) ([0-9]+)"/);
+      assert.ok(box, pathname);
+      assert.equal(Number(box[1]), asset.width, pathname);
+      assert.equal(Number(box[2]), asset.height, pathname);
+    }
+  }
 });

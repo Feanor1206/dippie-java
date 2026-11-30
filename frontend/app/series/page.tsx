@@ -1,6 +1,8 @@
 import React, { useMemo, useRef } from 'react';
 import { useSearchParams } from 'react-router';
 import { Search, X } from 'lucide-react';
+import { BrandLoading, MascotIllustration } from '@/components/ui/Brand';
+import { MovieCardSkeleton } from '@/features/series/components/ArtworkImage';
 import { useSeriesCards } from '@/lib/hooks/useCatalogData';
 import * as motion from '@/lib/motion';
 import { SeriesCard } from '@/features/series/components/SeriesCard';
@@ -46,17 +48,11 @@ export default function SeriesBrowsePage() {
 
   return (
     <main ref={pageRef} id="main-content" tabIndex={-1} className="page-shell min-h-[75vh] py-6 sm:py-8">
-      <header data-reveal-section="" className="catalog-cover">
-        <div className="self-center px-5 py-4 sm:px-8 sm:py-6">
-          <h1 className="comic-heading text-3xl font-bold sm:text-4xl">Phim bộ</h1>
-          <p className="mt-1 text-sm text-muted">
-            Tìm phim bộ theo tên, lọc theo thể loại hoặc xếp theo tên, năm và số tập.
-          </p>
-        </div>
-        <div className="catalog-cover-art" aria-hidden="true" />
+      <header data-reveal-section="" className="catalog-hero catalog-hero--series">
+        <h1 className="page-title">Phim bộ</h1>
       </header>
 
-      <section aria-label="Tìm và lọc phim bộ" className="mt-5 space-y-4">
+      <section aria-label="Tìm và lọc phim bộ" className="catalog-filters">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <div className="catalog-search mt-0 flex-1">
             <Search size={18} className="ml-1.5 shrink-0 text-muted" aria-hidden="true" />
@@ -167,31 +163,17 @@ export default function SeriesBrowsePage() {
 
       <section aria-label="Danh sách phim bộ">
         {loading ? (
-          <div
-            data-testid="series-grid-skeleton"
-            role="status"
-            aria-label="Đang tải danh sách phim bộ"
-            className="series-catalog-grid"
-          >
-            {Array.from({ length: 6 }).map((_, index) => (
-              <div key={index} className="series-skeleton-card animate-pulse">
-                <div className="aspect-video w-full bg-surface-elevated" />
-                <div className="space-y-2.5 p-4">
-                  <div className="h-5 w-3/4 rounded bg-surface-elevated" />
-                  <div className="h-3.5 w-1/2 rounded bg-surface-elevated" />
-                  <div className="flex gap-1.5 pt-1">
-                    <div className="h-5 w-14 rounded bg-surface-elevated" />
-                    <div className="h-5 w-16 rounded bg-surface-elevated" />
-                  </div>
-                </div>
-              </div>
-            ))}
+          <div data-testid="series-grid-skeleton" className="loading-shelf">
+            <BrandLoading>Đang tải danh sách phim bộ…</BrandLoading>
+            <div className="series-catalog-grid">
+              {Array.from({ length: 6 }, (_, index) => <MovieCardSkeleton key={index} />)}
+            </div>
           </div>
         ) : error ? (
           <div
             role="alert"
             data-testid="series-error-state"
-            className="flex flex-col items-center rounded-xl border border-red-500/30 bg-red-950/10 px-6 py-12 text-center"
+            className="state-panel state-panel--error"
           >
             <h2 className="text-lg font-bold text-ink">Chưa tải được danh sách phim bộ</h2>
             <p className="mt-1 max-w-md text-sm text-muted">{error}</p>
@@ -202,9 +184,10 @@ export default function SeriesBrowsePage() {
         ) : filteredCards.length === 0 ? (
           <div
             data-testid="series-empty-state"
-            className="rounded-xl border border-dashed border-surface-border bg-surface px-6 py-16 text-center"
+            className="state-panel"
           >
-            <h2 className="text-base font-bold text-ink">
+            <MascotIllustration slot={cards.length ? 'search' : 'library'} className="state-illustration" loading="lazy" />
+            <h2 className="mt-3 text-lg font-bold text-ink">
               {cards.length === 0 ? 'Chưa có phim bộ nào' : 'Không tìm thấy phim bộ phù hợp'}
             </h2>
             <p className="mx-auto mt-1.5 max-w-md text-sm text-muted">

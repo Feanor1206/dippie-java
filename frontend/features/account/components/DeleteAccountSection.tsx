@@ -74,7 +74,7 @@ export function DeleteAccountSection() {
           <ul className="list-disc space-y-1 pl-5 text-xs leading-relaxed text-muted">
             <li>Các phim trong Xem sau, Yêu thích và điểm đã chấm</li>
             <li>Lịch sử xem và mọi mốc xem dở trên các thiết bị</li>
-            <li>Tài khoản sẽ đăng xuất khỏi Dippie ngay</li>
+            <li>Tài khoản sẽ đăng xuất khỏi Dieppie ngay</li>
           </ul>
         </div>
 
@@ -96,7 +96,7 @@ export function DeleteAccountSection() {
       {open && (
         <SiteDialog title="Xác nhận xóa tài khoản" tone="danger" onClose={close} busy={busy}>
           <p className="mb-4 text-sm leading-relaxed text-muted">
-            Nhập <strong>mật khẩu hiện tại</strong> để xác nhận bạn muốn xóa hẳn tài khoản Dippie và toàn bộ dữ liệu cá nhân.
+            Nhập <strong>mật khẩu hiện tại</strong> để xác nhận bạn muốn xóa hẳn tài khoản Dieppie và toàn bộ dữ liệu cá nhân.
           </p>
           <form onSubmit={submit} className="space-y-4">
             <div className="space-y-1.5">
