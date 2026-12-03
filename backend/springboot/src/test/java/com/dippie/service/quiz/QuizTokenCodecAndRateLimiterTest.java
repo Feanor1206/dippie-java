@@ -12,6 +12,7 @@ import com.dippie.security.JwtService;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.env.MockEnvironment;
 
+import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -28,7 +29,7 @@ class QuizTokenCodecAndRateLimiterTest {
     @Test
     void encryptsVerifiesRejectsTamperingCrossContextAndEnforcesSingleUse() {
         MutableClock clock = new MutableClock(Instant.parse("2026-11-26T10:00:00Z"));
-        String secret = Base64.getEncoder().encodeToString("0123456789abcdef0123456789abcdef".getBytes());
+        String secret = Base64.getEncoder().encodeToString("0123456789abcdef0123456789abcdef".getBytes(StandardCharsets.UTF_8));
         JwtService jwtService = new JwtService(
                 new JwtProperties(secret, Duration.ofHours(1), Duration.ofMinutes(5)),
                 new MockEnvironment(),
@@ -55,7 +56,9 @@ class QuizTokenCodecAndRateLimiterTest {
                 )
         );
 
-        assertThat(issued.token()).doesNotContain("Blue").doesNotContain("99");
+        byte[] envelope = Base64.getUrlDecoder().decode(issued.token());
+        assertThat(new String(envelope, StandardCharsets.UTF_8))
+                .doesNotContain("What color is the sky?", "Blue là màu xanh dương");
 
         QuizTokenCodec.DecodedToken decoded = codec.decode(issued.token(), QuizChallengeContext.SCREEN_TIME)
                 .orElseThrow();
@@ -69,8 +72,8 @@ class QuizTokenCodecAndRateLimiterTest {
         assertThat(codec.decode(issued.token(), QuizChallengeContext.LOOT_DROP)).isEmpty();
 
         // sửa 1 byte chữ ký bị từ chối
-        char flipped = issued.token().charAt(issued.token().length() - 1) == 'A' ? 'B' : 'A';
-        String tampered = issued.token().substring(0, issued.token().length() - 1) + flipped;
+        envelope[envelope.length - 1] ^= 1;
+        String tampered = Base64.getUrlEncoder().withoutPadding().encodeToString(envelope);
         assertThat(codec.decode(tampered, QuizChallengeContext.SCREEN_TIME)).isEmpty();
 
         // dùng 1 lần và tự dọn sau khi hết hạn
