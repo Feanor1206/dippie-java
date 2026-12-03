@@ -175,7 +175,6 @@ class WeekendVaultControllerTest {
         long child1Id = createChildProfile(mainToken, "5678", "Bé Bắp", "dino", 10);
         long child2Id = createChildProfile(mainToken, "5678", "Bé Mít", "cat", 10);
         String child1Token = switchToChild(mainToken, child1Id);
-        String child2Token = switchToChild(mainToken, child2Id);
 
         // thứ Hai: phim lẻ khóa 423 WEEKEND_VAULT với bé 1, còn tập phim bộ và người lớn/khách vẫn 200 OK
         mockMvc.perform(post("/api/media/grant/asset_solo_1").header(HttpHeaders.AUTHORIZATION, bearer(child1Token)))

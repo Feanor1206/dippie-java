@@ -70,9 +70,11 @@ public final class ScreenshotGenerator {
             }
             ready.get(15, TimeUnit.SECONDS);
 
-            CompletableFuture<Void> done = new CompletableFuture<>();
-            Platform.runLater(() -> captureAll(new AdminServices(db), outputDir, done));
-            done.get(30, TimeUnit.SECONDS);
+            try (UiTasks tasks = new UiTasks(null)) {
+                CompletableFuture<Void> done = new CompletableFuture<>();
+                Platform.runLater(() -> captureAll(new AdminServices(db), outputDir, tasks, done));
+                done.get(30, TimeUnit.SECONDS);
+            }
             System.out.println("Đã xuất 5 ảnh màn hình tại: " + outputDir.toAbsolutePath());
         } finally {
             Platform.exit();
@@ -80,8 +82,7 @@ public final class ScreenshotGenerator {
     }
 
     // dựng cửa sổ y như app thật rồi chụp lần lượt màn đăng nhập với 4 tab quản trị
-    private static void captureAll(AdminServices services, Path outputDir, CompletableFuture<Void> done) {
-        UiTasks tasks = new UiTasks(null);
+    private static void captureAll(AdminServices services, Path outputDir, UiTasks tasks, CompletableFuture<Void> done) {
         HeaderBar header = new HeaderBar(tasks, () -> {
         });
         StatusBar statusBar = new StatusBar(tasks);
@@ -99,7 +100,6 @@ public final class ScreenshotGenerator {
             try {
                 saveSnapshot(scene, outputDir.resolve("login.png"));
             } catch (IOException failure) {
-                tasks.close();
                 done.completeExceptionally(failure);
                 return;
             }
@@ -114,26 +114,25 @@ public final class ScreenshotGenerator {
             controller.currentAdmin(header::showSignedIn);
 
             // chờ mấy lượt đọc DB ban đầu chạy xong hết rồi mới chụp từng tab
-            waitUntilIdle(tasks, () -> captureWorkspaceTabs(scene, workspace, outputDir, tasks, done));
+            waitUntilIdle(tasks, () -> captureWorkspaceTabs(scene, workspace, outputDir, done));
         });
     }
 
     // chuyển lần lượt qua từng tab, chọn sẵn dòng mẫu để ảnh chụp có đủ chi tiết rồi xuất PNG
     private static void captureWorkspaceTabs(Scene scene, WorkspacePane workspace, Path outputDir,
-                                             UiTasks tasks, CompletableFuture<Void> done) {
+                                             CompletableFuture<Void> done) {
         captureTab(scene, workspace, 0, () -> {
         }, outputDir.resolve("dashboard.png"), () -> captureTab(scene, workspace, 1, () -> selectFirstEpisode(workspace),
                 outputDir.resolve("catalog.png"), () -> captureTab(scene, workspace, 2, () -> selectTableRow(workspace, 1),
                         outputDir.resolve("users.png"), () -> captureTab(scene, workspace, 3, () -> selectTableRow(workspace, 0),
                                 outputDir.resolve("ratings.png"), () -> {
                                     workspace.stop();
-                                    tasks.close();
                                     done.complete(null);
-                                }, tasks, done), tasks, done), tasks, done), tasks, done);
+                                }, done), done), done), done);
     }
 
     private static void captureTab(Scene scene, WorkspacePane workspace, int tabIndex, Runnable prepare,
-                                   Path target, Runnable next, UiTasks tasks, CompletableFuture<Void> done) {
+                                   Path target, Runnable next, CompletableFuture<Void> done) {
         workspace.selectTab(tabIndex);
         afterLayout(scene, () -> {
             prepare.run();
@@ -143,7 +142,6 @@ public final class ScreenshotGenerator {
                     next.run();
                 } catch (IOException failure) {
                     workspace.stop();
-                    tasks.close();
                     done.completeExceptionally(failure);
                 }
             });

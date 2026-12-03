@@ -43,7 +43,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.stream.Collectors;
 
 // quản lý cấu hình lớp và bộ câu hỏi của từng bé, thống kê tuần và gợi ý nâng/hạ lớp cần phụ huynh xác nhận PIN
 @Service

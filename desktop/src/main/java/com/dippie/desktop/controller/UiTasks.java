@@ -37,7 +37,7 @@ public final class UiTasks implements AutoCloseable {
     private final ReadOnlyObjectWrapper<ConnectionState> connection =
             new ReadOnlyObjectWrapper<>(ConnectionState.NOT_CHECKED);
     private int pending;
-    private boolean closed;
+    private volatile boolean closed;
 
     public UiTasks(Window owner) {
         this.owner = owner;
