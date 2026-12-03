@@ -72,7 +72,7 @@ class AdminBootstrapTest {
     // còn admin xài mật khẩu demo là chặn khởi động, truyền mật khẩu mới chuẩn thì xoay admin rồi xáo nick user, demo cũ
     @Test
     void requiresExplicitResetForDemoAdminAndScramblesLegacyUsers() {
-        DemoAccountSeeder seeder = new DemoAccountSeeder(userRepository, passwordEncoder, clock);
+        DemoAccountSeeder seeder = new DemoAccountSeeder(userRepository, passwordEncoder, clock, "127.0.0.1");
         seeder.run(new DefaultApplicationArguments());
         userRepository.save(new User(
                 "demo",

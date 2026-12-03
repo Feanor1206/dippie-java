@@ -86,6 +86,8 @@ class CriticalSecurityFixesTest {
         PropertySource<?> base = docs.getFirst();
         assertThat(base.getProperty("spring.profiles.default")).isNull();
         assertThat(base.getProperty("dippie.seed-demo-data")).isEqualTo(false);
+        PropertySource<?> demo = loader.load("demo", new ClassPathResource("application-demo.yml")).getFirst();
+        assertThat(demo.getProperty("server.address")).isEqualTo("127.0.0.1");
 
         // cấm tự sinh khóa JWT tạm nếu bật kèm demo với prod hoặc mysql nha
         MockEnvironment mixedProdEnv = new MockEnvironment().withProperty("spring.profiles.active", "demo,prod");

@@ -200,7 +200,7 @@ inspect_java_candidate() {
   fi
 
   # Cần đủ JDK (có javac) để Maven biên dịch mã nguồn.
-  if [[ "$major" -ge 21 ]] && [[ -x "$java_home/bin/javac" ]]; then
+  if [[ "$major" -eq 21 ]] && [[ -x "$java_home/bin/javac" ]]; then
     printf '%s|%s\n' "$java_home" "$java_ver"
     return 0
   fi
@@ -208,7 +208,7 @@ inspect_java_candidate() {
 }
 
 ensure_jdk21() {
-  echo "[1/6] Kiểm tra Java (JDK 21 trở lên)..."
+  echo "[1/6] Kiểm tra JDK 21..."
   local found=""
 
   if [[ -n "${JAVA_HOME:-}" ]]; then
@@ -222,7 +222,7 @@ ensure_jdk21() {
 
   if [[ "$(uname -s)" == "Darwin" ]] && [[ -x "/usr/libexec/java_home" ]]; then
     local mac_home
-    mac_home="$(/usr/libexec/java_home -v 21+ 2>/dev/null || true)"
+    mac_home="$(/usr/libexec/java_home -v 21 2>/dev/null || true)"
     if [[ -n "$mac_home" ]]; then
       found="$(inspect_java_candidate "$mac_home/bin/java" || true)"
       if [[ -n "$found" ]]; then
@@ -279,7 +279,7 @@ ensure_jdk21() {
 
   mkdir -p "$TMP_DIR"
   rm -rf "$archive" "$extract_dir"
-  echo "  Chưa có JDK 21+. Đang tải Eclipse Temurin JDK 21 (${adoptium_os}/${adoptium_arch}) vào .tools/jdk..."
+  echo "  Đang tải JDK 21 (${adoptium_os}/${adoptium_arch})..."
   if ! curl -fL --retry 3 --retry-delay 2 --connect-timeout 30 --progress-bar -o "$archive" "$jdk_url"; then
     rm -f "$archive"
     echo "[LỖI] Không thể tải JDK 21 từ Adoptium. Hãy kiểm tra kết nối Internet." >&2
@@ -620,7 +620,7 @@ echo ""
 
 mkdir -p "$RUN_DIR"
 
-# Bước 1: tìm hoặc tải JDK 21+ cho phiên chạy này.
+# Tìm hoặc tải JDK 21.
 RESOLVED_JAVA_HOME=""
 ensure_jdk21
 export JAVA_HOME="$RESOLVED_JAVA_HOME"

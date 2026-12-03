@@ -6,6 +6,7 @@ import com.dippie.repository.user.UserRepository;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -34,11 +35,18 @@ public class DemoAccountSeeder implements ApplicationRunner {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final Clock clock;
+    private final String serverAddress;
 
-    public DemoAccountSeeder(UserRepository userRepository, PasswordEncoder passwordEncoder, Clock clock) {
+    public DemoAccountSeeder(
+            UserRepository userRepository,
+            PasswordEncoder passwordEncoder,
+            Clock clock,
+            @Value("${server.address:127.0.0.1}") String serverAddress
+    ) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.clock = clock;
+        this.serverAddress = serverAddress;
     }
 
     // chỉ chèn 2 tài khoản mẫu nếu dưới DB chưa có sẵn
@@ -66,6 +74,10 @@ public class DemoAccountSeeder implements ApplicationRunner {
                     now
             ));
         }
-        log.warn("Đang bật tài khoản demo (admin/user, mật khẩu 'password123'). Không dùng cấu hình này trên môi trường thật.");
+        if ("127.0.0.1".equals(serverAddress) || "::1".equals(serverAddress)) {
+            log.info("Tài khoản demo đã sẵn sàng.");
+        } else {
+            log.warn("Tài khoản demo đang bật trên địa chỉ ngoài loopback ({}).", serverAddress);
+        }
     }
 }

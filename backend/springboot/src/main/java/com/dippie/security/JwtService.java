@@ -295,7 +295,7 @@ public class JwtService {
             if (environment.acceptsProfiles(Profiles.of("(demo | test) & !mysql & !prod"))) {
                 byte[] generated = new byte[MIN_SECRET_BYTES];
                 new SecureRandom().nextBytes(generated);
-                log.warn("APP_JWT_SECRET đang trống, tự tạo khóa ký tạm cho profile demo/test.");
+                log.info("Đã tạo khóa ký tạm cho demo/test.");
                 return Keys.hmacShaKeyFor(generated);
             }
             throw new IllegalStateException(

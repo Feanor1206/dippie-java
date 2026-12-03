@@ -154,7 +154,7 @@ function Get-JavaCandidateInfo {
         $major = [int]$Matches[1]
     }
 
-    if ($major -lt 21 -or [string]::IsNullOrWhiteSpace($javaHome)) {
+    if ($major -ne 21 -or [string]::IsNullOrWhiteSpace($javaHome)) {
         return $null
     }
 
@@ -189,7 +189,7 @@ function Invoke-FileDownload {
 
     $curlCmd = Get-Command "curl.exe" -ErrorAction SilentlyContinue
     if ($null -ne $curlCmd) {
-        & $curlCmd.Source -fL --retry 3 --retry-delay 2 --connect-timeout 30 --progress-bar -o $Destination $Url
+        & $curlCmd.Source -fsL --retry 3 --retry-delay 2 --connect-timeout 30 -o $Destination $Url
         if ($LASTEXITCODE -eq 0 -and (Test-Path -LiteralPath $Destination -PathType Leaf) -and (Get-Item -LiteralPath $Destination).Length -gt 0) {
             return
         }
