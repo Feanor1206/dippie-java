@@ -98,6 +98,53 @@ test('Mobile header exposes a visible CineBot launcher button outside the hambur
   assert.equal(openedChat, 1);
 });
 
+test('Dark mode stays in sync across navigation controls and persists on reload', () => {
+  const saved = new Map();
+  let dark = false;
+  const browser = {
+    window: { localStorage: { getItem: (key) => saved.get(key), setItem: (key, value) => saved.set(key, value) } },
+    document: {
+      addEventListener() {},
+      removeEventListener() {},
+      documentElement: {
+        classList: {
+          contains: (name) => name === 'dark' && dark,
+          toggle(name, enabled) { if (name === 'dark') dark = enabled; },
+        },
+      },
+    },
+  };
+  const themeInit = fs.readFileSync(new URL('../public/assets/theme-init-v1.js', import.meta.url), 'utf8');
+  const mountNavbar = () => renderComponent('../components/layout/Navbar.tsx', 'Navbar', {
+    'react-router': { Link: 'route-link', useLocation: () => ({ pathname: '/' }) },
+    '@/lib/context/WatchlistContext': { useWatchlist: () => ({ watchlist: [] }) },
+    '@/lib/context/AuthContext': { useAuth: () => ({ isAuthenticated: false }) },
+  }, browser);
+  const themeButtons = (tree) => nodes(tree, (node) => node.type === 'button' && node.props['aria-label'] === 'Chế độ tối');
+  let render = mountNavbar();
+  const [desktop] = themeButtons(render());
+  assert.equal(desktop?.props['aria-pressed'], false);
+  desktop.props.onClick();
+  render();
+  assert.equal(dark, true);
+
+  dark = false;
+  runWithSharedModules(themeInit, browser);
+  assert.equal(dark, true);
+  render = mountNavbar();
+  const tree = render();
+  nodes(tree, (node) => node.props?.['aria-label'] === 'Mở danh mục')[0].props.onClick();
+  const buttons = themeButtons(render());
+  assert.deepEqual(buttons.map((button) => button.props['aria-pressed']), [true, true]);
+  buttons[1].props.onClick();
+  assert.deepEqual(themeButtons(render()).map((button) => button.props['aria-pressed']), [false, false]);
+  assert.equal(dark, false);
+
+  dark = true;
+  runWithSharedModules(themeInit, browser);
+  assert.equal(dark, false);
+});
+
 test('Every visible authentication input has a programmatically associated label', () => {
   for (const mode of ['login', 'register']) {
     const render = renderComponent('../features/auth/components/AuthModal.tsx', 'AuthModal', {

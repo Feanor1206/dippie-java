@@ -32,9 +32,10 @@
   --radius-control: 8px;
   --radius-card: 12px;
   --radius-panel: 16px;
-  --shadow-press: 2px 2px 0 var(--ink);
-  --shadow-card: 3px 3px 0 var(--ink);
-  --shadow-panel: 4px 4px 0 var(--ink);
+  --shadow-color: var(--ink);
+  --shadow-press: 2px 2px 0 var(--shadow-color);
+  --shadow-card: 3px 3px 0 var(--shadow-color);
+  --shadow-panel: 4px 4px 0 var(--shadow-color);
   --header-height: 64px;
   --font-display: Cambria, "Noto Serif", "Times New Roman", serif;
   --font-body: "Segoe UI", system-ui, sans-serif;
@@ -46,6 +47,61 @@
   --dur-reveal: 240ms;
   --dur-progress: 240ms;
 }
+
+:root.dark {
+  color-scheme: dark;
+  --color-canvas: 18 25 21;
+  --color-surface: 26 36 30;
+  --color-elevated: 39 52 44;
+  --color-ink: 244 241 231;
+  --color-muted: 184 201 187;
+  --color-sage: 55 91 64;
+  --color-sage-light: 45 63 51;
+  --color-sage-hover: 66 103 75;
+  --color-sage-active: 47 80 56;
+  --color-forest: 181 209 175;
+  --color-honey: 108 79 29;
+  --color-outline: 117 142 122;
+  --border: #526658;
+  --shadow-color: rgb(0 0 0 / .45);
+}
+
+/* Status colors that use fixed Tailwind shades. */
+.dark :is(.bg-red-50, .bg-red-50\/60, .bg-red-50\/70, .bg-red-50\/90, .bg-red-100, .hover\:bg-red-50:hover, .hover\:bg-red-100:hover) {
+  @apply bg-red-950;
+}
+.dark :is(.text-red-800, .text-red-900, .text-red-900\/80, .text-red-950, .hover\:text-red-800:hover, .hover\:text-red-900:hover) {
+  @apply text-red-300;
+}
+.dark :is(.text-amber-800, .text-amber-900, .text-amber-950, .hover\:text-amber-900:hover) { @apply text-amber-200; }
+.dark .text-emerald-900 { @apply text-emerald-300; }
+.dark .text-blue-900 { @apply text-blue-300; }
+
+/* Pale accent fills used by badges, notices and quiz answers. */
+.dark :is([class~="bg-[#f2d18c]"], [class~="bg-[#fef3c7]"], [class~="bg-[#fde68a]"]) { background-color: var(--honey); }
+.dark :is([class^="bg-[#f2d18c]/"], [class*=" bg-[#f2d18c]/"], [class^="bg-[#fef3c7]/"], [class*=" bg-[#fef3c7]/"]) {
+  background-color: rgb(var(--color-honey) / .55);
+}
+.dark [class~="bg-[#fef3c7]/95"] { background-color: rgb(var(--color-honey) / .95); }
+.dark :is([class~="hover:bg-[#f2d18c]/35"], [class~="hover:bg-[#f7dfa8]"], [class~="hover:bg-[#fef3c7]"], [class~="hover:bg-[#fde68a]"]):hover {
+  background-color: var(--mint);
+}
+.dark :is([class~="bg-[#dbeafe]"], [class~="bg-[#bfdbfe]"], [class~="hover:bg-[#bfdbfe]"]:hover) { @apply bg-blue-950; }
+.dark :is([class~="bg-[#ede9fe]"], [class~="bg-[#ddd6fe]"], [class~="hover:bg-[#ddd6fe]"]:hover) { @apply bg-violet-950; }
+.dark :is([class~="bg-[#ffe4e6]"], [class~="bg-[#fecdd3]"], [class~="hover:bg-[#fecdd3]"]:hover) { @apply bg-rose-950; }
+.dark [class~="bg-[#a7f3d0]"] { @apply bg-emerald-950; }
+.dark :is(.bg-brand.text-zinc-950, .btn-primary .text-zinc-950, .text-zinc-800) { color: var(--ink); }
+.dark :is(.text-zinc-600, .text-zinc-950\/70) { color: var(--muted); }
+
+/* Video and modal overlays use dark backgrounds in both themes. */
+.dark .bg-ink { background-color: #101713; }
+.dark :is(.bg-ink\/65, .bg-ink\/70, .bg-ink\/75) { @apply bg-black/70; }
+.dark :is(.bg-ink\/85, .bg-ink\/90, .bg-ink\/95) { @apply bg-black/90; }
+.dark .backdrop\:bg-ink\/60::backdrop { @apply bg-black/60; }
+.dark .continue-time-badge,
+.dark :is(.bg-ink, .bg-ink\/95, .bg-red-800).text-paper-white,
+.dark :is(.bg-black, .bg-ink\/95) .text-paper-white { color: var(--ink); }
+.dark .brand-wordmark { border-radius: var(--radius-control); background: #f4f1e7; }
 
 * { box-sizing: border-box; }
 

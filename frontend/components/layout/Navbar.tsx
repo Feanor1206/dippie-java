@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router';
-import { ChevronDown, LogIn, Menu, MessageCircle, Search, X } from 'lucide-react';
+import { ChevronDown, LogIn, Menu, MessageCircle, Moon, Search, Sun, X } from 'lucide-react';
 import { BrandWordmark } from '@/components/ui/Brand';
 import { scrollToHashTarget } from '@/lib/hashScroll';
 import { getUserInitials } from '@/lib/labels';
@@ -20,6 +20,9 @@ export function Navbar() {
   const [preferSiblingSwitch, setPreferSiblingSwitch] = useState(false);
   const [fallbackReducedMotion, setFallbackReducedMotion] = useState(false);
   const [fallbackLargeText, setFallbackLargeText] = useState(false);
+  const [darkMode, setDarkMode] = useState(() =>
+    typeof document !== 'undefined' && document.documentElement?.classList?.contains('dark') === true,
+  );
 
   const menuTriggerRef = useRef<HTMLButtonElement>(null);
   const mobileTriggerRef = useRef<HTMLButtonElement>(null);
@@ -88,6 +91,15 @@ export function Navbar() {
   const desktopNavLinks = showAdmin
     ? [...primaryNavLinks, { name: 'Quản trị', href: '/admin/reports' }]
     : primaryNavLinks;
+
+  const handleToggleDarkMode = () => {
+    const next = !darkMode;
+    document.documentElement.classList.toggle('dark', next);
+    setDarkMode(next);
+    try {
+      window.localStorage.setItem('dippie:theme', next ? 'dark' : 'light');
+    } catch {}
+  };
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -194,6 +206,17 @@ export function Navbar() {
             >
               <MessageCircle size={17} aria-hidden="true" />
               CineBot
+            </button>
+
+            <button
+              type="button"
+              aria-label="Chế độ tối"
+              aria-pressed={darkMode}
+              title={darkMode ? 'Chuyển sang chế độ sáng' : 'Chuyển sang chế độ tối'}
+              onClick={handleToggleDarkMode}
+              className="icon-button aria-pressed:bg-mint"
+            >
+              {darkMode ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
             </button>
 
           {isAuthenticated && user ? (
@@ -558,6 +581,17 @@ export function Navbar() {
                 className="btn-primary min-h-[44px] w-full justify-center text-sm"
               >
                 Hỏi CineBot
+              </button>
+
+              <button
+                type="button"
+                aria-label="Chế độ tối"
+                aria-pressed={darkMode}
+                onClick={handleToggleDarkMode}
+                className="btn-secondary w-full justify-between px-4 text-xs"
+              >
+                <span>Chế độ tối</span>
+                <span className="font-bold">{darkMode ? 'Đang bật' : 'Đang tắt'}</span>
               </button>
 
               <button

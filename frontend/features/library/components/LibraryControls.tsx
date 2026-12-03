@@ -142,7 +142,7 @@ export function QuickSaveButtons({
         const intent = control.unconfirmed ? getActionIntent(itemId, control.kind) : null;
         const copy = getToggleButtonState(control.kind, title, control.active, control.pending, control.unconfirmed, intent);
         const toneClass = control.unconfirmed
-          ? 'border-amber-500 bg-amber-300 text-ink hover:bg-amber-200'
+          ? 'border-amber-500 bg-amber-300 text-ink hover:bg-amber-200 dark:bg-honey dark:hover:bg-mint'
           : control.active
           ? control.activeClass
           : idleClass;
