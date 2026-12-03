@@ -27,7 +27,7 @@ function Resolve-NpmCommand {
     if (Test-Path -LiteralPath $localNpm -PathType Leaf) {
         return $localNpm
     }
-    throw "Không tìm thấy npm.cmd. Hãy cài Node.js 20+ (khuyến nghị 22 LTS) trước khi đóng gói."
+    throw "Cần Node.js 22.12 trở lên để đóng gói."
 }
 
 Write-Host "[1/3] Build giao diện (frontend\dist)..." -ForegroundColor Cyan
@@ -56,7 +56,6 @@ if (-not (Test-Path -LiteralPath $distIndex -PathType Leaf)) {
 # Kiểm tra các tệp bắt buộc trước khi nén gói phát hành.
 $requiredItems = @(
     "CHAY_DIPPIE.bat",
-    "HUONG_DAN_CHAY.md",
     "run-all.sh",
     "frontend\dist\index.html",
     "data\catalog-by-series",

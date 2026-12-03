@@ -10,6 +10,7 @@ param(
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
+$ProgressPreference = "SilentlyContinue"
 
 try {
     [Console]::InputEncoding = [System.Text.UTF8Encoding]::new($false)
@@ -20,9 +21,7 @@ try {
 
 $root = Split-Path -Parent $PSScriptRoot
 
-# mvnw.cmd của Maven bị vỡ khi đường dẫn có ( ) & ! % ^ (ví dụ thư mục giải nén "Dippie (1)").
-# Gặp trường hợp đó thì tạo một junction tên an toàn trong LOCALAPPDATA trỏ về đúng thư mục dự án
-# rồi chạy Maven qua đó. Junction không cần quyền admin, dữ liệu vẫn nằm ở thư mục gốc.
+# Maven cần đường dẫn không chứa các ký tự đặc biệt của cmd.
 function Get-MavenSafeRoot {
     param([string]$ProjectRoot)
     if ($ProjectRoot -notmatch '[()&!%^]') {
@@ -50,6 +49,7 @@ $toolsDir = Join-Path $root ".tools"
 $runDir = Join-Path $toolsDir "run"
 $tmpDir = Join-Path $toolsDir "tmp"
 $pidFile = Join-Path $runDir "pids.json"
+$frontendLog = Join-Path $runDir "frontend.log"
 $backendLog = Join-Path $runDir "backend.log"
 $desktopLog = Join-Path $runDir "desktop.log"
 $defaultDataDir = Join-Path $root "target\dippie-java"
@@ -61,6 +61,7 @@ if (-not (Test-Path -LiteralPath $psExe -PathType Leaf)) {
 $catalogNames = @("jadoo", "larva", "ori", "doraemon", "trang_quynh", "peppa_pig")
 $adoptiumJdk21Url = "https://api.adoptium.net/v3/binary/latest/21/ga/windows/x64/jdk/hotspot/normal/eclipse"
 $nodeIndexUrl = "https://nodejs.org/dist/index.json"
+$minimumNodeVersion = [version]"22.12.0"
 $nodeFallbackVersion = "v22.15.0"
 
 function Enable-TlsModern {
@@ -192,7 +193,6 @@ function Invoke-FileDownload {
         if ($LASTEXITCODE -eq 0 -and (Test-Path -LiteralPath $Destination -PathType Leaf) -and (Get-Item -LiteralPath $Destination).Length -gt 0) {
             return
         }
-        Write-Host "  Tải bằng curl chưa thành công, thử lại bằng phương thức dự phòng..." -ForegroundColor Yellow
         Remove-Item -LiteralPath $Destination -Force -ErrorAction SilentlyContinue
     }
 
@@ -226,12 +226,10 @@ function Expand-ZipClean {
 }
 
 function Ensure-Jdk21 {
-    Write-Host "[1/6] Kiểm tra Java (JDK 21 trở lên)..." -ForegroundColor Cyan
 
     if (-not [string]::IsNullOrWhiteSpace($env:JAVA_HOME)) {
         $candidate = Get-JavaCandidateInfo -JavaExePath (Join-Path $env:JAVA_HOME "bin\java.exe")
         if ($null -ne $candidate) {
-            Write-Host "  Dùng JDK sẵn có tại JAVA_HOME: $($candidate.JavaHome) (Java $($candidate.Version))" -ForegroundColor Green
             return $candidate.JavaHome
         }
     }
@@ -240,7 +238,6 @@ function Ensure-Jdk21 {
     if ($null -ne $pathJava) {
         $candidate = Get-JavaCandidateInfo -JavaExePath $pathJava.Source
         if ($null -ne $candidate) {
-            Write-Host "  Dùng JDK sẵn có trên PATH: $($candidate.JavaHome) (Java $($candidate.Version))" -ForegroundColor Green
             return $candidate.JavaHome
         }
     }
@@ -249,19 +246,16 @@ function Ensure-Jdk21 {
     if (Test-Path -LiteralPath $localJdkDir -PathType Container) {
         $candidate = Get-JavaCandidateInfo -JavaExePath (Join-Path $localJdkDir "bin\java.exe")
         if ($null -ne $candidate) {
-            Write-Host "  Dùng JDK 21 di động đã tải sẵn: $($candidate.JavaHome) (Java $($candidate.Version))" -ForegroundColor Green
             return $candidate.JavaHome
         }
         Remove-Item -LiteralPath $localJdkDir -Recurse -Force -ErrorAction SilentlyContinue
     }
 
-    Write-Host "  Chưa có JDK 21+. Đang tải bản Eclipse Temurin JDK 21 di động (~200 MB) vào .tools\jdk..." -ForegroundColor Yellow
     $zipPath = Join-Path $tmpDir "temurin-jdk21-win-x64.zip"
     $extractDir = Join-Path $tmpDir "jdk-extract"
 
     try {
         Invoke-FileDownload -Url $adoptiumJdk21Url -Destination $zipPath -Label "Eclipse Temurin JDK 21"
-        Write-Host "  Đang giải nén JDK 21..."
         Expand-ZipClean -ZipPath $zipPath -ExtractDir $extractDir
 
         $javacFile = Get-ChildItem -LiteralPath $extractDir -Recurse -Filter "javac.exe" -File | Select-Object -First 1
@@ -280,7 +274,6 @@ function Ensure-Jdk21 {
             throw "Đã giải nén JDK vào '$localJdkDir' nhưng không chạy kiểm tra được."
         }
 
-        Write-Host "  Đã cài JDK 21 di động thành công: $($verified.JavaHome) (Java $($verified.Version))" -ForegroundColor Green
         return $verified.JavaHome
     } finally {
         Remove-Item -LiteralPath $zipPath -Force -ErrorAction SilentlyContinue
@@ -300,17 +293,10 @@ function Get-NodeCandidateDir {
         return $null
     }
 
-    if ($res.StdOut.Trim() -match "^v(\d+)\.") {
-        $major = [int]$Matches[1]
-        if ($major -ge 20) {
-            $nodeDir = Split-Path -Parent $NodeExePath
-            $npmCmd = Join-Path $nodeDir "npm.cmd"
-            if (Test-Path -LiteralPath $npmCmd -PathType Leaf) {
-                return [PSCustomObject]@{
-                    NodeDir = $nodeDir
-                    Version = $res.StdOut.Trim()
-                }
-            }
+    if ($res.StdOut.Trim() -match "^v(\d+\.\d+\.\d+)$" -and [version]$Matches[1] -ge $minimumNodeVersion) {
+        $nodeDir = Split-Path -Parent $NodeExePath
+        if (Test-Path -LiteralPath (Join-Path $nodeDir "npm.cmd") -PathType Leaf) {
+            return $nodeDir
         }
     }
     return $null
@@ -328,7 +314,7 @@ function Get-NodeLtsDownloadInfo {
         }
         foreach ($entry in $releases) {
             if ($entry.lts -and ($entry.files -contains "win-x64-zip")) {
-                if ($entry.version -match "^v(\d+)\." -and [int]$Matches[1] -ge 22) {
+                if ($entry.version -match "^v(\d+\.\d+\.\d+)$" -and [version]$Matches[1] -ge $minimumNodeVersion) {
                     $ver = [string]$entry.version
                     return [PSCustomObject]@{
                         Version = $ver
@@ -347,36 +333,40 @@ function Get-NodeLtsDownloadInfo {
 }
 
 function Ensure-FrontendDist {
-    Write-Host "[2/6] Kiểm tra giao diện web (frontend\dist)..." -ForegroundColor Cyan
     $frontendDir = Join-Path $root "frontend"
     $indexHtml = Join-Path $frontendDir "dist\index.html"
 
-    if (Test-Path -LiteralPath $indexHtml -PathType Leaf) {
-        Write-Host "  Giao diện đã được build sẵn, không cần cài Node.js." -ForegroundColor Green
-        return
+    $build = Get-Item -LiteralPath $indexHtml -ErrorAction SilentlyContinue
+    if ($build) {
+        $inputs = @("app", "assets", "components", "features", "lib", "public", "types", "index.html",
+                    "package.json", "package-lock.json", "postcss.config.mjs", "tailwind.config.ts", "vite.config.ts") |
+            ForEach-Object { Join-Path $frontendDir $_ } |
+            Where-Object { Test-Path -LiteralPath $_ }
+        $changed = Get-ChildItem -LiteralPath $inputs -Recurse |
+            Where-Object { $_.LastWriteTimeUtc -gt $build.LastWriteTimeUtc } |
+            Select-Object -First 1
+        if (-not $changed) {
+            return
+        }
     }
 
-    Write-Host "  Chưa có frontend\dist\index.html, cần build giao diện trước khi chạy..." -ForegroundColor Yellow
-
-    $nodeInfo = $null
+    $nodeDir = $null
     $pathNode = Get-Command "node.exe" -ErrorAction SilentlyContinue
     if ($null -ne $pathNode) {
-        $nodeInfo = Get-NodeCandidateDir -NodeExePath $pathNode.Source
+        $nodeDir = Get-NodeCandidateDir -NodeExePath $pathNode.Source
     }
 
     $localNodeDir = Join-Path $toolsDir "node"
-    if ($null -eq $nodeInfo -and (Test-Path -LiteralPath $localNodeDir -PathType Container)) {
-        $nodeInfo = Get-NodeCandidateDir -NodeExePath (Join-Path $localNodeDir "node.exe")
+    if ($null -eq $nodeDir -and (Test-Path -LiteralPath $localNodeDir -PathType Container)) {
+        $nodeDir = Get-NodeCandidateDir -NodeExePath (Join-Path $localNodeDir "node.exe")
     }
 
-    if ($null -eq $nodeInfo) {
+    if ($null -eq $nodeDir) {
         $dlInfo = Get-NodeLtsDownloadInfo
-        Write-Host "  Chưa có Node.js 20+. Đang tải Node.js $($dlInfo.Version) di động vào .tools\node..." -ForegroundColor Yellow
         $zipPath = Join-Path $tmpDir "node-lts-win-x64.zip"
         $extractDir = Join-Path $tmpDir "node-extract"
         try {
             Invoke-FileDownload -Url $dlInfo.Url -Destination $zipPath -Label "Node.js $($dlInfo.Version)"
-            Write-Host "  Đang giải nén Node.js..."
             Expand-ZipClean -ZipPath $zipPath -ExtractDir $extractDir
 
             $nodeExe = Get-ChildItem -LiteralPath $extractDir -Recurse -Filter "node.exe" -File | Select-Object -First 1
@@ -388,9 +378,9 @@ function Ensure-FrontendDist {
                 Remove-Item -LiteralPath $localNodeDir -Recurse -Force
             }
             Move-Item -LiteralPath $extractedNodeRoot -Destination $localNodeDir
-            $nodeInfo = Get-NodeCandidateDir -NodeExePath (Join-Path $localNodeDir "node.exe")
-            if ($null -eq $nodeInfo) {
-                throw "Đã giải nén Node.js nhưng không chạy kiểm tra được."
+            $nodeDir = Get-NodeCandidateDir -NodeExePath (Join-Path $localNodeDir "node.exe")
+            if ($null -eq $nodeDir) {
+                throw "Không chạy được Node.js."
             }
         } finally {
             Remove-Item -LiteralPath $zipPath -Force -ErrorAction SilentlyContinue
@@ -398,31 +388,27 @@ function Ensure-FrontendDist {
         }
     }
 
-    Write-Host "  Dùng Node.js $($nodeInfo.Version) tại $($nodeInfo.NodeDir)" -ForegroundColor Green
-    $env:PATH = "$($nodeInfo.NodeDir);$env:PATH"
-    $npmCmd = Join-Path $nodeInfo.NodeDir "npm.cmd"
+    $env:PATH = "$nodeDir;$env:PATH"
+    $npmCmd = Join-Path $nodeDir "npm.cmd"
 
     Push-Location -LiteralPath $frontendDir
     try {
-        Write-Host "  Đang cài đặt thư viện giao diện (npm ci)..."
-        & $npmCmd ci
+        & $npmCmd ci *> $frontendLog
         if ($LASTEXITCODE -ne 0) {
-            throw "Lệnh 'npm ci' trong thư mục frontend thất bại (mã lỗi $LASTEXITCODE)."
+            throw "npm ci thất bại. Xem $frontendLog"
         }
 
-        Write-Host "  Đang build giao diện (npm run build)..."
-        & $npmCmd run build
+        & $npmCmd run build *>> $frontendLog
         if ($LASTEXITCODE -ne 0) {
-            throw "Lệnh 'npm run build' trong thư mục frontend thất bại (mã lỗi $LASTEXITCODE)."
+            throw "Build giao diện thất bại. Xem $frontendLog"
         }
     } finally {
         Pop-Location
     }
 
     if (-not (Test-Path -LiteralPath $indexHtml -PathType Leaf)) {
-        throw "Build giao diện hoàn tất nhưng vẫn không thấy frontend\dist\index.html."
+        throw "Thiếu frontend\dist\index.html"
     }
-    Write-Host "  Build giao diện thành công." -ForegroundColor Green
 }
 
 function Test-TcpPortFree {
@@ -489,8 +475,7 @@ function Save-PidState {
 function Stop-TrackedProcess {
     param(
         [int]$ProcessId,
-        [string]$ExpectedStartUtc,
-        [string]$Label
+        [string]$ExpectedStartUtc
     )
 
     if ($ProcessId -le 0) {
@@ -515,106 +500,67 @@ function Stop-TrackedProcess {
     }
 
     $killRes = Invoke-ProcessCapture -FilePath "taskkill.exe" -Arguments "/T /F /PID $ProcessId" -TimeoutMs 10000
-    if ($null -ne $killRes -and $killRes.ExitCode -eq 0) {
-        Write-Host "  Đã dừng $Label (PID $ProcessId)." -ForegroundColor Green
-        return $true
-    }
-    return $false
+    return $null -ne $killRes -and $killRes.ExitCode -eq 0
 }
 
 function Stop-Dippie {
-    Write-Host "Đang dừng các tiến trình Dippie..." -ForegroundColor Cyan
+    param([switch]$Quiet)
+
     $state = Read-PidState
     if ($null -eq $state) {
-        Write-Host "  Không tìm thấy tiến trình Dippie nào đang chạy từ trình khởi chạy này." -ForegroundColor Yellow
+        if (-not $Quiet) { Write-Host "Dippie chưa chạy." }
         return
     }
 
     $stoppedAny = $false
     if ($state.PSObject.Properties["desktopPid"] -and $state.desktopPid) {
         $startStr = if ($state.PSObject.Properties["desktopStartUtc"]) { [string]$state.desktopStartUtc } else { "" }
-        if (Stop-TrackedProcess -ProcessId ([int]$state.desktopPid) -ExpectedStartUtc $startStr -Label "Dippie Admin Desktop") {
+        if (Stop-TrackedProcess -ProcessId ([int]$state.desktopPid) -ExpectedStartUtc $startStr) {
             $stoppedAny = $true
         }
     }
     if ($state.PSObject.Properties["backendPid"] -and $state.backendPid) {
         $startStr = if ($state.PSObject.Properties["backendStartUtc"]) { [string]$state.backendStartUtc } else { "" }
-        if (Stop-TrackedProcess -ProcessId ([int]$state.backendPid) -ExpectedStartUtc $startStr -Label "cửa sổ Dippie Backend") {
+        if (Stop-TrackedProcess -ProcessId ([int]$state.backendPid) -ExpectedStartUtc $startStr) {
             $stoppedAny = $true
             Start-Sleep -Milliseconds 400
         }
     }
     if ($state.PSObject.Properties["backendJavaPid"] -and $state.backendJavaPid) {
         $startStr = if ($state.PSObject.Properties["backendJavaStartUtc"]) { [string]$state.backendJavaStartUtc } else { "" }
-        if (Stop-TrackedProcess -ProcessId ([int]$state.backendJavaPid) -ExpectedStartUtc $startStr -Label "máy chủ Java Dippie") {
+        if (Stop-TrackedProcess -ProcessId ([int]$state.backendJavaPid) -ExpectedStartUtc $startStr) {
             $stoppedAny = $true
         }
     }
 
     Remove-Item -LiteralPath $pidFile -Force -ErrorAction SilentlyContinue
-    if (-not $stoppedAny) {
-        Write-Host "  Các tiến trình Dippie trước đó đã kết thúc." -ForegroundColor Yellow
-    } else {
-        Write-Host "Hoàn tất dừng Dippie." -ForegroundColor Green
+    if (-not $Quiet) {
+        if ($stoppedAny) { Write-Host "Dippie đã dừng." }
+        else { Write-Host "Dippie chưa chạy." }
     }
 }
 
 function Reset-DippieData {
     $targetDataDir = if (-not [string]::IsNullOrWhiteSpace($DataDir)) { $DataDir } else { $defaultDataDir }
-    Write-Host "Đặt lại dữ liệu demo Dippie" -ForegroundColor Cyan
-    Write-Host "  Thư mục dữ liệu sẽ bị xóa: $targetDataDir" -ForegroundColor Yellow
-
     if (-not (Test-Path -LiteralPath $targetDataDir)) {
-        Write-Host "  Chưa có dữ liệu demo để xóa. Lần chạy tiếp theo sẽ tự tạo mới." -ForegroundColor Green
+        Write-Host "Chưa có dữ liệu demo."
         return
     }
 
-    $answer = Read-Host "Bạn có chắc chắn muốn xóa toàn bộ dữ liệu demo? (nhập Y hoặc C để đồng ý)"
+    $answer = Read-Host "Xóa dữ liệu demo tại '$targetDataDir'? (Y/N)"
     if ($answer -notin @("y", "Y", "yes", "YES", "c", "C", "co", "CO", "có", "CÓ")) {
-        Write-Host "Đã hủy thao tác đặt lại dữ liệu." -ForegroundColor Yellow
+        Write-Host "Đã hủy."
         return
     }
 
     # Dừng máy chủ do trình khởi chạy mở trước khi xóa tệp H2 đang bị khóa.
     if (Test-Path -LiteralPath $pidFile -PathType Leaf) {
-        Stop-Dippie
+        Stop-Dippie -Quiet
         Start-Sleep -Seconds 1
     }
 
     Remove-Item -LiteralPath $targetDataDir -Recurse -Force
-    Write-Host "Đã xóa dữ liệu demo tại '$targetDataDir'." -ForegroundColor Green
-    Write-Host "Lần chạy CHAY_DIPPIE.bat tiếp theo sẽ tự động tạo mới và nhập lại 6 bộ phim." -ForegroundColor Green
-}
-
-function Read-LogTail {
-    param(
-        [string]$Path,
-        [int]$LineCount = 40
-    )
-
-    if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) {
-        return @()
-    }
-    try {
-        $fs = [System.IO.FileStream]::new($Path, [System.IO.FileMode]::Open, [System.IO.FileAccess]::Read, [System.IO.FileShare]::ReadWrite)
-        try {
-            $reader = New-Object System.IO.StreamReader($fs, [System.Text.Encoding]::UTF8)
-            try {
-                $all = $reader.ReadToEnd()
-            } finally {
-                $reader.Dispose()
-            }
-        } finally {
-            $fs.Dispose()
-        }
-        $lines = $all -split "\r?\n"
-        if ($lines.Count -gt $LineCount) {
-            return $lines[($lines.Count - $LineCount)..($lines.Count - 1)]
-        }
-        return $lines
-    } catch {
-        return @()
-    }
+    Write-Host "Đã đặt lại dữ liệu demo."
 }
 
 function Find-ListeningPid {
@@ -655,10 +601,8 @@ function Write-BackendRunnerScript {
     $springbootDir = Join-Path $mavenRoot "backend\springboot"
     $mvnwPath = Join-Path $springbootDir "mvnw.cmd"
 
-    # Tạo script phụ để vừa in log ra cửa sổ vừa ghi tệp nhật ký UTF-8.
     $lines = @(
         '$ErrorActionPreference = "Continue"'
-        ('try {{ $Host.UI.RawUI.WindowTitle = {0} }} catch {{ }}' -f (ConvertTo-PsSingleQuoted "Dippie Backend (cổng $SelectedPort)"))
         'try {'
         '    [Console]::InputEncoding = [System.Text.UTF8Encoding]::new($false)'
         '    [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)'
@@ -676,22 +620,18 @@ function Write-BackendRunnerScript {
         '$writer.AutoFlush = $true'
         '$exitCode = 0'
         'try {'
-        ('    Write-Host {0} -ForegroundColor Cyan' -f (ConvertTo-PsSingleQuoted "Đang khởi động Dippie Backend trên cổng $SelectedPort..."))
-        ('    Write-Host {0} -ForegroundColor DarkGray' -f (ConvertTo-PsSingleQuoted "Giữ nguyên cửa sổ này khi đang dùng Dippie. Đóng cửa sổ để dừng máy chủ."))
     )
 
     if ([string]::IsNullOrWhiteSpace($CustomDataDir)) {
         $lines += @(
             ('    $startJava = {0}' -f (ConvertTo-PsSingleQuoted $startJavaPath))
             '    & $psExe -NoProfile -ExecutionPolicy Bypass -File $startJava -Profile demo 2>&1 | ForEach-Object {'
-            '        $line = "$_"'
-            '        Write-Host $line'
-            '        $writer.WriteLine($line)'
+            '        $writer.WriteLine("$_")'
             '    }'
             '    $exitCode = $LASTEXITCODE'
         )
     } else {
-        # start-java.ps1 luôn ghi đè DIPPIE_DATA_DIR, nên khi dùng thư mục dữ liệu riêng thì chạy thẳng mvnw.cmd.
+        # start-java.ps1 dùng thư mục dữ liệu mặc định.
         $lines += @(
             '    $env:SPRING_PROFILES_ACTIVE = "demo"'
             ('    $env:DIPPIE_DATA_DIR = {0}' -f (ConvertTo-PsSingleQuoted $CustomDataDir))
@@ -700,9 +640,7 @@ function Write-BackendRunnerScript {
             '    Push-Location -LiteralPath $springbootDir'
             '    try {'
             '        & $mvnw -q -Pdemo spring-boot:run "-Dspring-boot.run.profiles=demo" 2>&1 | ForEach-Object {'
-            '            $line = "$_"'
-            '            Write-Host $line'
-            '            $writer.WriteLine($line)'
+            '            $writer.WriteLine("$_")'
             '        }'
             '        $exitCode = $LASTEXITCODE'
             '    } finally {'
@@ -733,7 +671,6 @@ function Write-DesktopRunnerScript {
     $startDesktopPath = Join-Path $mavenRoot "start-desktop.ps1"
     $lines = @(
         '$ErrorActionPreference = "Continue"'
-        'try { $Host.UI.RawUI.WindowTitle = "Dippie Admin Desktop" } catch { }'
         'try {'
         '    [Console]::InputEncoding = [System.Text.UTF8Encoding]::new($false)'
         '    [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)'
@@ -751,21 +688,13 @@ function Write-DesktopRunnerScript {
         '$writer.AutoFlush = $true'
         '$exitCode = 0'
         'try {'
-        '    Write-Host "Đang khởi động ứng dụng quản trị Dippie Admin (JavaFX)..." -ForegroundColor Cyan'
         '    & $psExe -NoProfile -ExecutionPolicy Bypass -File $startDesktop 2>&1 | ForEach-Object {'
-        '        $line = "$_"'
-        '        Write-Host $line'
-        '        $writer.WriteLine($line)'
+        '        $writer.WriteLine("$_")'
         '    }'
         '    $exitCode = $LASTEXITCODE'
         '} finally {'
         '    $writer.Dispose()'
         '    $fs.Dispose()'
-        '}'
-        'if ($exitCode -ne 0) {'
-        '    Write-Host ""'
-        '    Write-Host "Không thể chạy Dippie Admin (mã lỗi $exitCode). Xem log tại: $logPath" -ForegroundColor Red'
-        '    Read-Host "Nhấn Enter để đóng cửa sổ"'
         '}'
         'exit $exitCode'
     )
@@ -777,7 +706,6 @@ function Write-DesktopRunnerScript {
 function Import-DemoCatalogs {
     param([int]$SelectedPort)
 
-    Write-Host "[4/6] Kiểm tra dữ liệu danh mục phim mẫu..." -ForegroundColor Cyan
     $apiBase = "http://127.0.0.1:$SelectedPort/api"
 
     $existingCount = 0
@@ -789,7 +717,6 @@ function Import-DemoCatalogs {
     }
 
     if ($existingCount -ge $catalogNames.Count) {
-        Write-Host "  Đã có sẵn $existingCount bộ phim trong cơ sở dữ liệu, bỏ qua bước nhập." -ForegroundColor Green
         return
     }
 
@@ -798,44 +725,32 @@ function Import-DemoCatalogs {
         throw "Không tìm thấy script nhập danh mục: $importScript"
     }
 
-    Write-Host "  Hiện có $existingCount/$($catalogNames.Count) bộ phim. Đang nhập 6 gói danh mục mẫu..." -ForegroundColor Yellow
-    # Tự dựng SecureString thay vì gọi ConvertTo-SecureString: cmdlet đó nằm trong module Security,
-    # module này không nạp được khi PowerShell 5.1 bị gọi từ PowerShell 7 (PSModulePath lẫn đường dẫn của bản 7).
     $adminPassword = New-Object System.Security.SecureString
     foreach ($passwordChar in "password123".ToCharArray()) {
         $adminPassword.AppendChar($passwordChar)
     }
-    $index = 0
     foreach ($name in $catalogNames) {
-        $index++
         $catalogFile = Join-Path $root ("data\catalog-by-series\catalog.{0}.json" -f $name)
         if (-not (Test-Path -LiteralPath $catalogFile -PathType Leaf)) {
             throw "Thiếu tệp danh mục: $catalogFile"
         }
-        Write-Host ("  [{0}/{1}] Đang nhập danh mục: {2}..." -f $index, $catalogNames.Count, $name) -NoNewline
-        $importOutput = $null
         try {
-            $importOutput = & $importScript `
+            $null = & $importScript `
                 -CatalogPath $catalogFile `
                 -ApiBaseUrl $apiBase `
                 -Username "admin" `
                 -Password $adminPassword 6>&1
-            Write-Host " xong." -ForegroundColor Green
         } catch {
-            Write-Host " thất bại!" -ForegroundColor Red
-            if ($importOutput) {
-                $importOutput | ForEach-Object { Write-Host "    $_" -ForegroundColor DarkYellow }
-            }
             throw "Không nhập được danh mục '$name': $($_.Exception.Message)"
         }
     }
 
     $afterCards = Invoke-RestMethod -Uri "$apiBase/catalog/series/cards" -TimeoutSec 15 -ErrorAction Stop
-    $afterCount = @($afterCards).Count
-    Write-Host "  Đã hoàn tất nhập danh mục ($afterCount bộ phim sẵn sàng)." -ForegroundColor Green
+    if (@($afterCards).Count -lt $catalogNames.Count) {
+        throw "Danh mục demo chưa đủ."
+    }
 }
 
-# Xử lý cờ -Stop và -Reset trước khi khởi động.
 if ($Stop) {
     Stop-Dippie
     exit 0
@@ -846,34 +761,22 @@ if ($Reset) {
     exit 0
 }
 
-Write-Host ""
-Write-Host "================================================================" -ForegroundColor Cyan
-Write-Host "  TRÌNH KHỞI CHẠY DIPPIE (CHẾ ĐỘ DEMO)" -ForegroundColor Cyan
-Write-Host "================================================================" -ForegroundColor Cyan
-Write-Host ""
-
 if (-not (Test-Path -LiteralPath $runDir -PathType Container)) {
     New-Item -ItemType Directory -Path $runDir -Force | Out-Null
 }
 
-# Bước 1: tìm hoặc tải JDK 21+ cho phiên chạy này.
 $resolvedJavaHome = Ensure-Jdk21
 $env:JAVA_HOME = $resolvedJavaHome
 $env:PATH = "$resolvedJavaHome\bin;$env:PATH"
 
-# Bước 2: kiểm tra frontend\dist, thiếu thì mới build.
 Ensure-FrontendDist
+if (Test-Path -LiteralPath $pidFile -PathType Leaf) {
+    Stop-Dippie -Quiet
+}
 
-# Bước 3: chọn cổng trống rồi chạy backend trong cửa sổ thu nhỏ.
 $preferredPort = if ($Port -gt 0) { $Port } else { 3000 }
 $selectedPort = Select-FreePort -PreferredPort $preferredPort
 $env:PORT = "$selectedPort"
-
-if ($selectedPort -ne $preferredPort) {
-    Write-Host "[3/6] Cổng $preferredPort đang bận, tự động chuyển sang cổng $selectedPort." -ForegroundColor Yellow
-} else {
-    Write-Host "[3/6] Khởi động Dippie Backend trên cổng $selectedPort..." -ForegroundColor Cyan
-}
 
 $resolvedDataDir = ""
 if (-not [string]::IsNullOrWhiteSpace($DataDir)) {
@@ -885,7 +788,6 @@ if (-not [string]::IsNullOrWhiteSpace($DataDir)) {
     if (-not (Test-Path -LiteralPath $resolvedDataDir -PathType Container)) {
         New-Item -ItemType Directory -Path $resolvedDataDir -Force | Out-Null
     }
-    Write-Host "  Dùng thư mục dữ liệu riêng: $resolvedDataDir" -ForegroundColor DarkGray
 }
 
 $backendRunner = Join-Path $runDir "launch-backend.ps1"
@@ -900,7 +802,7 @@ $backendProc = Start-Process `
     -FilePath $psExe `
     -ArgumentList @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", ('"{0}"' -f $backendRunner)) `
     -WorkingDirectory $root `
-    -WindowStyle Minimized `
+    -WindowStyle Hidden `
     -PassThru
 
 $pidState = [ordered]@{
@@ -916,31 +818,18 @@ $pidState = [ordered]@{
 }
 Save-PidState -StateObject $pidState
 
-Write-Host "  Đang chờ máy chủ sẵn sàng (lần đầu tải thư viện Maven có thể mất 2-6 phút, tối đa 10 phút)" -NoNewline
-
 $healthUrl = "http://127.0.0.1:$selectedPort/api/health"
 $stopwatch = [System.Diagnostics.Stopwatch]::StartNew()
 $timeoutSeconds = 600
 $isHealthy = $false
-$dotCount = 0
 
 while ($stopwatch.Elapsed.TotalSeconds -lt $timeoutSeconds) {
     Start-Sleep -Seconds 2
     $backendProc.Refresh()
 
     if ($backendProc.HasExited) {
-        Write-Host ""
-        Write-Host "  [LỖI] Tiến trình Dippie Backend đã dừng đột ngột (mã thoát: $($backendProc.ExitCode))." -ForegroundColor Red
-        $tailLines = Read-LogTail -Path $backendLog -LineCount 40
-        if ($tailLines.Count -gt 0) {
-            Write-Host "  --- Các dòng nhật ký cuối cùng ($backendLog) ---" -ForegroundColor Yellow
-            foreach ($line in $tailLines) {
-                Write-Host "  $line"
-            }
-            Write-Host "  -----------------------------------------------" -ForegroundColor Yellow
-        }
         Remove-Item -LiteralPath $pidFile -Force -ErrorAction SilentlyContinue
-        throw "Không thể khởi động Dippie Backend. Kiểm tra nhật ký ở trên hoặc xem HUONG_DAN_CHAY.md."
+        throw "Backend dừng với mã $($backendProc.ExitCode). Xem $backendLog"
     }
 
     try {
@@ -951,28 +840,11 @@ while ($stopwatch.Elapsed.TotalSeconds -lt $timeoutSeconds) {
         }
     } catch {
     }
-
-    $dotCount++
-    Write-Host "." -NoNewline
-    if (($dotCount % 15) -eq 0) {
-        $elapsedSec = [int]$stopwatch.Elapsed.TotalSeconds
-        Write-Host " (${elapsedSec}s)"
-        Write-Host "  " -NoNewline
-    }
 }
 
-Write-Host ""
 if (-not $isHealthy) {
-    $tailLines = Read-LogTail -Path $backendLog -LineCount 40
-    Stop-Dippie
-    if ($tailLines.Count -gt 0) {
-        Write-Host "  --- Các dòng nhật ký cuối cùng ($backendLog) ---" -ForegroundColor Yellow
-        foreach ($line in $tailLines) {
-            Write-Host "  $line"
-        }
-        Write-Host "  -----------------------------------------------" -ForegroundColor Yellow
-    }
-    throw "Quá thời gian chờ 10 phút nhưng Dippie Backend vẫn chưa phản hồi tại $healthUrl."
+    Stop-Dippie -Quiet
+    throw "Backend chưa phản hồi sau 10 phút. Xem $backendLog"
 }
 
 $javaListenPid = Find-ListeningPid -PortNumber $selectedPort
@@ -982,29 +854,23 @@ if ($javaListenPid -gt 0) {
     Save-PidState -StateObject $pidState
 }
 
-$readySeconds = [Math]::Round($stopwatch.Elapsed.TotalSeconds, 1)
-Write-Host "  Dippie Backend đã sẵn sàng sau ${readySeconds}s!" -ForegroundColor Green
+try {
+    Import-DemoCatalogs -SelectedPort $selectedPort
+} catch {
+    Stop-Dippie -Quiet
+    throw
+}
 
-# Bước 4: nạp thêm 6 bộ phim mẫu nếu DB chưa đủ.
-Import-DemoCatalogs -SelectedPort $selectedPort
-
-# Bước 5: mở trang web trên trình duyệt mặc định.
 $webUrl = "http://localhost:$selectedPort/"
 if (-not $NoBrowser) {
-    Write-Host "[5/6] Đang mở trình duyệt tại $webUrl..." -ForegroundColor Cyan
     try {
         Start-Process $webUrl
     } catch {
-        Write-Host "  Không tự mở được trình duyệt. Vui lòng mở thủ công: $webUrl" -ForegroundColor Yellow
+        Write-Verbose $_.Exception.Message
     }
-} else {
-    Write-Host "[5/6] Bỏ qua mở trình duyệt (-NoBrowser)." -ForegroundColor DarkGray
 }
 
-# Bước 6: mở app quản trị JavaFX trong cửa sổ riêng.
-$desktopStarted = $false
 if (-not $NoDesktop) {
-    Write-Host "[6/6] Đang mở ứng dụng quản trị Dippie Admin (JavaFX)..." -ForegroundColor Cyan
     $desktopRunner = Join-Path $runDir "launch-desktop.ps1"
     Write-DesktopRunnerScript `
         -ScriptOutPath $desktopRunner `
@@ -1015,32 +881,12 @@ if (-not $NoDesktop) {
         -FilePath $psExe `
         -ArgumentList @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", ('"{0}"' -f $desktopRunner)) `
         -WorkingDirectory $root `
-        -WindowStyle Minimized `
+        -WindowStyle Hidden `
         -PassThru
 
     $pidState.desktopPid = $desktopProc.Id
     $pidState.desktopStartUtc = Get-ProcessStartUtcString -ProcessId $desktopProc.Id
     Save-PidState -StateObject $pidState
-    $desktopStarted = $true
-    Write-Host "  Đã khởi chạy cửa sổ Dippie Admin (lần đầu có thể mất thêm 30-60 giây tải thư viện JavaFX)." -ForegroundColor Green
-} else {
-    Write-Host "[6/6] Bỏ qua ứng dụng quản trị desktop (-NoDesktop)." -ForegroundColor DarkGray
 }
 
-Write-Host ""
-Write-Host "================================================================" -ForegroundColor Green
-Write-Host "  DIPPIE ĐÃ SẴN SÀNG!" -ForegroundColor Green
-Write-Host "================================================================" -ForegroundColor Green
-Write-Host "  Trang web      : $webUrl"
-Write-Host "  Tài khoản mẫu  :"
-Write-Host "    - Người dùng : user  / password123"
-Write-Host "    - Quản trị   : admin / password123"
-Write-Host "  Nhật ký (log)  :"
-Write-Host "    - Backend    : $backendLog"
-if ($desktopStarted) {
-    Write-Host "    - Desktop    : $desktopLog"
-}
-Write-Host "  Cách dừng      : Đóng cửa sổ Dippie Backend hoặc chạy:"
-Write-Host "                   CHAY_DIPPIE.bat -Stop"
-Write-Host "  Đặt lại dữ liệu: CHAY_DIPPIE.bat -Reset"
-Write-Host "================================================================" -ForegroundColor Green
+Write-Host "Dippie sẵn sàng $webUrl"
