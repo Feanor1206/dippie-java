@@ -1,14 +1,15 @@
 const assetRoot = '/assets/dieppie';
 const assetRevision = '7b5e2f22';
+const wordmarkRevision = '3539289d';
 
-function vector(path: string, width: number, height: number) {
-  return { src: `${path}?v=${assetRevision}`, width, height };
+function vector(path: string, width: number, height: number, revision = assetRevision) {
+  return { src: `${path}?v=${revision}`, width, height };
 }
 
 export const dieppieAssets = {
   brand: {
-    logoWordmark: vector(`${assetRoot}/brand/logo-wordmark.svg`, 340, 110),
-    logoLockup: vector(`${assetRoot}/brand/logo-lockup.svg`, 420, 104),
+    logoWordmark: vector(`${assetRoot}/brand/logo-wordmark.svg`, 340, 110, wordmarkRevision),
+    logoLockup: vector(`${assetRoot}/brand/logo-lockup.svg`, 420, 104, wordmarkRevision),
     logoMark: vector(`${assetRoot}/brand/logo-mark.svg`, 136, 116),
     favicon: vector('/favicon.svg', 64, 64),
   },

@@ -101,7 +101,6 @@
 .dark .continue-time-badge,
 .dark :is(.bg-ink, .bg-ink\/95, .bg-red-800).text-paper-white,
 .dark :is(.bg-black, .bg-ink\/95) .text-paper-white { color: var(--ink); }
-.dark .brand-wordmark { border-radius: var(--radius-control); background: #f4f1e7; }
 
 * { box-sizing: border-box; }
 
